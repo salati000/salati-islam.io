@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صلاتي | Salati — مواقيت الصلاة الدقيقة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['Inter', 'monospace'],
+          },
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            },
+            amber: {
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+    }
+    html[lang="en"] body {
+      font-family: 'Inter', 'Cairo', system-ui, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-family: 'Inter', 'Cairo', sans-serif;
+    }
+    .islamic-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1'%3E%3Cpath d='M30 5 L37 23 L55 30 L37 37 L30 55 L23 37 L5 30 L23 23 Z'/%3E%3Ccircle cx='30' cy='30' r='10'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .islamic-pattern-subtle {
+      background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23059669' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M36 6 L44 28 L66 36 L44 44 L36 66 L28 44 L6 36 L28 28 Z'/%3E%3Ccircle cx='36' cy='36' r='12'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .prayer-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .prayer-card:hover {
+      transform: translateY(-2px);
+    }
+    /* Crescent hover animation for Start button */
+    .start-btn .crescent-item {
+      opacity: 0;
+      transform: scale(0.45) rotate(-18deg);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .start-btn:hover .crescent-item,
+    .start-btn:focus-visible .crescent-item {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+    .start-btn:hover .crescent-1 { transition-delay: 0.03s; }
+    .start-btn:hover .crescent-2 { transition-delay: 0.09s; }
+    .start-btn:hover .crescent-3 { transition-delay: 0.14s; }
+    .start-btn:hover .crescent-4 { transition-delay: 0.18s; }
+    .start-btn:hover .crescent-5 { transition-delay: 0.22s; }
+
+    /* Hearts hover animation for Thank button */
+    .thank-btn .heart-item {
+      opacity: 0;
+      transform: scale(0.4) translateY(6px);
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .thank-wrapper:not(.suppressed) .thank-btn:hover .heart-item,
+    .thank-btn.active .heart-item {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    .thank-wrapper:not(.suppressed) .thank-btn:hover .heart-1, .thank-btn.active .heart-1 { transition-delay: 0.02s; }
+    .thank-wrapper:not(.suppressed) .thank-btn:hover .heart-2, .thank-btn.active .heart-2 { transition-delay: 0.08s; }
+    .thank-wrapper:not(.suppressed) .thank-btn:hover .heart-3, .thank-btn.active .heart-3 { transition-delay: 0.13s; }
+    .thank-wrapper:not(.suppressed) .thank-btn:hover .heart-4, .thank-btn.active .heart-4 { transition-delay: 0.17s; }
+    .thank-wrapper:not(.suppressed) .thank-btn:hover .heart-5, .thank-btn.active .heart-5 { transition-delay: 0.21s; }
+
+    .youre-welcome-msg {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+    }
+    .thank-wrapper.active .youre-welcome-msg {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-enter {
+      animation: fadeSlideUp 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 dark:bg-slate-950 dark:text-stone-100 min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- Top Navigation -->
+  <header class="bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-stone-200/80 dark:border-slate-800 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <button id="logoHomeBtn" type="button" class="flex items-center gap-2.5 text-start group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-800 to-emerald-950 dark:from-emerald-600 dark:to-emerald-800 text-amber-400 flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+            <i data-lucide="moon-star" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 id="brandTitle" class="text-base sm:text-lg font-extrabold tracking-tight text-emerald-950 dark:text-white leading-tight">صلاتي</h1>
+            <p id="brandSubtitle" class="text-[11px] text-stone-500 dark:text-stone-400 hidden sm:block">مواقيت الصلاة الدقيقة</p>
+          </div>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="navBackHomeBtn" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-slate-700 bg-stone-100/70 dark:bg-slate-800 text-stone-700 dark:text-stone-200 hover:bg-stone-200/70 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+          <i data-lucide="home" class="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400"></i>
+          <span id="navHomeLabel">الرئيسية</span>
+        </button>
+
+        <button id="navTeamBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-slate-700 bg-stone-100/70 dark:bg-slate-800 text-stone-700 dark:text-stone-200 hover:bg-stone-200/70 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+          <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400"></i>
+          <span id="navTeamLabel">فريق العمل</span>
+        </button>
+
+        <button id="formatToggleBtn" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 dark:border-slate-700 bg-stone-100/70 dark:bg-slate-800 text-stone-700 dark:text-stone-200 hover:bg-stone-200/70 dark:hover:bg-slate-700 transition flex items-center gap-1.5" title="Time Format">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400"></i>
+          <span id="formatLabel">نظام 24 ساعة</span>
+        </button>
+
+        <button id="langToggleBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-stone-200 dark:border-slate-700 bg-stone-100/70 dark:bg-slate-800 text-emerald-800 dark:text-emerald-300 hover:bg-stone-200/70 dark:hover:bg-slate-700 transition flex items-center gap-1.5" title="Switch Language">
+          <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+          <span id="langLabel">EN</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" class="p-2 rounded-lg border border-stone-200 dark:border-slate-700 bg-stone-100/70 dark:bg-slate-800 text-stone-700 dark:text-amber-400 hover:bg-stone-200/70 dark:hover:bg-slate-700 transition" aria-label="تبديل الوضع الليلي" title="تبديل الوضع الليلي">
+          <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- PAGE 1: LANDING / WELCOME PAGE                            -->
+  <!-- ========================================================= -->
+  <section id="landingPage" class="flex-1 flex flex-col justify-center islamic-pattern-subtle py-10 sm:py-16 px-4 sm:px-6 page-enter">
+    <div class="max-w-4xl mx-auto w-full space-y-10">
+
+      <!-- Hero Intro Card -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white shadow-2xl islamic-pattern p-7 sm:p-12 text-center space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-amber-300 text-xs sm:text-sm font-semibold">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span id="heroBadge">رفيقك اليومي لمعرفة أوقات الصلاة بدقة</span>
+        </div>
+
+        <div class="space-y-3 max-w-2xl mx-auto">
+          <h2 id="landingTitle" class="text-4xl sm:text-5xl font-black tracking-tight text-white">صلاتي</h2>
+          <p id="landingDesc" class="text-sm sm:text-lg text-emerald-100/90 leading-relaxed">
+            منصة حديثة وسريعة لمعرفة مواقيت الصلاة في جميع الدول العربية والعالمية، مع دعم تحديد موقعك الجغرافي تلقائياً، والتقويم الهجري، والعدّاد التنازلي المباشر للصلاة القادمة.
+          </p>
+        </div>
+
+        <!-- Start Button with Crescents appearing in background on hover -->
+        <div class="pt-2 flex justify-center">
+          <button id="startAppBtn" type="button" class="start-btn group relative overflow-hidden px-10 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-emerald-950 font-extrabold text-lg shadow-xl shadow-black/25 transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-amber-300/50">
+            <!-- Crescents Background Layer (Revealed on Hover) -->
+            <span class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+              <svg class="crescent-item crescent-1 absolute -top-2 right-3 w-8 h-8 text-emerald-950/20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+              </svg>
+              <svg class="crescent-item crescent-2 absolute bottom-1 left-4 w-7 h-7 text-emerald-950/20 rotate-12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+              </svg>
+              <svg class="crescent-item crescent-3 absolute top-1 left-12 w-5 h-5 text-white/45 -rotate-12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+              </svg>
+              <svg class="crescent-item crescent-4 absolute -bottom-1 right-14 w-6 h-6 text-white/40 rotate-45" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+              </svg>
+              <svg class="crescent-item crescent-5 absolute top-3 right-1/2 w-4 h-4 text-emerald-950/15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+              </svg>
+            </span>
+
+            <span class="relative z-10 flex items-center gap-2.5">
+              <span id="startBtnText">ابدأ</span>
+              <i id="startBtnArrow" data-lucide="arrow-left" class="w-5 h-5 transition-transform duration-300 group-hover:-translate-x-1"></i>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Features Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200/90 dark:border-slate-800 p-5 shadow-sm space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+            <i data-lucide="locate-fixed" class="w-5 h-5"></i>
+          </div>
+          <h3 id="feat1Title" class="font-bold text-stone-900 dark:text-white text-sm sm:text-base">تحديد الموقع الجغرافي</h3>
+          <p id="feat1Desc" class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 leading-relaxed">احصل على مواقيت مدينتك بضغطة زر عبر GPS أو اختر من بين جميع الدول العربية.</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200/90 dark:border-slate-800 p-5 shadow-sm space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <i data-lucide="timer" class="w-5 h-5"></i>
+          </div>
+          <h3 id="feat2Title" class="font-bold text-stone-900 dark:text-white text-sm sm:text-base">عداد تنازلي مباشر</h3>
+          <p id="feat2Desc" class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 leading-relaxed">متابعة لحظية للوقت المتبقي على الأذان القادم مع شريط تقدم مرئي أنيق.</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200/90 dark:border-slate-800 p-5 shadow-sm space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <i data-lucide="globe" class="w-5 h-5"></i>
+          </div>
+          <h3 id="feat3Title" class="font-bold text-stone-900 dark:text-white text-sm sm:text-base">دعم ثنائي اللغة ووضع ليلي</h3>
+          <p id="feat3Desc" class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 leading-relaxed">بدّل بسهولة بين العربية والإنجليزية، ومن الوضع الفاتح إلى الوضع الداكن المريح.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- PAGE 2: PRAYER TIMES APPLICATION PAGE                     -->
+  <!-- ========================================================= -->
+  <main id="appPage" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 page-enter">
+
+    <!-- Location & Settings Panel -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200/90 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2">
+          <i data-lucide="map-pin" class="w-4 h-4 text-emerald-700 dark:text-emerald-400"></i>
+          <h2 id="selectLocationHeading" class="text-sm sm:text-base font-bold text-stone-800 dark:text-stone-100">اختر البلد والمدينة</h2>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="geoBtn" type="button" class="text-xs font-bold px-3.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white shadow-sm flex items-center gap-1.5 transition">
+            <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
+            <span id="geoBtnText">تحديد موقعي تلقائياً</span>
+          </button>
+
+          <button id="favoriteBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-stone-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 text-stone-600 dark:text-stone-300 flex items-center gap-1.5 transition">
+            <i id="favoriteIcon" data-lucide="star" class="w-3.5 h-3.5"></i>
+            <span id="favoriteBtnText">حفظ في المفضلة</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Country Select -->
+        <div>
+          <label id="countryLabel" for="countrySelect" class="block text-xs font-semibold text-stone-500 dark:text-stone-400 mb-1.5">البلد</label>
+          <select id="countrySelect" class="w-full h-11 px-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm font-medium text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          </select>
+        </div>
+
+        <!-- City Select -->
+        <div>
+          <label id="cityLabel" for="citySelect" class="block text-xs font-semibold text-stone-500 dark:text-stone-400 mb-1.5">المدينة</label>
+          <select id="citySelect" class="w-full h-11 px-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm font-medium text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          </select>
+        </div>
+
+        <!-- Custom City Input -->
+        <div>
+          <label id="customCityLabel" for="customCityInput" class="block text-xs font-semibold text-stone-500 dark:text-stone-400 mb-1.5">أو اكتب اسم مدينة أخرى</label>
+          <form id="customCityForm" class="flex gap-1.5">
+            <input id="customCityInput" type="text" placeholder="مثال: البليدة، أدرار..." class="w-full h-11 px-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <button type="submit" class="h-11 px-3.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-sm font-semibold transition flex items-center justify-center shrink-0" title="بحث">
+              <i data-lucide="search" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+
+        <!-- Calculation Method -->
+        <div>
+          <label id="methodLabel" for="methodSelect" class="block text-xs font-semibold text-stone-500 dark:text-stone-400 mb-1.5">طريقة الحساب</label>
+          <select id="methodSelect" class="w-full h-11 px-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-xs sm:text-sm font-medium text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          </select>
+        </div>
+      </div>
+
+      <!-- Secondary Row: Asr School & Favorites -->
+      <div class="pt-2 border-t border-stone-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="schoolLabel" class="text-xs font-semibold text-stone-500 dark:text-stone-400">مذهب صلاة العصر:</span>
+          <div class="inline-flex rounded-lg bg-stone-100 dark:bg-slate-800 p-0.5 border border-stone-200 dark:border-slate-700">
+            <button id="schoolBtn0" type="button" data-school="0" class="school-btn px-3 py-1 rounded-md text-xs font-semibold transition">الجمهور (الشافعي/المالكي/الحنبلي)</button>
+            <button id="schoolBtn1" type="button" data-school="1" class="school-btn px-3 py-1 rounded-md text-xs font-semibold transition">الحنفي</button>
+          </div>
+        </div>
+
+        <div id="favoritesBar" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+    </section>
+
+    <!-- Status / Error Banner (Hidden by default) -->
+    <div id="statusBanner" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3 border"></div>
+
+    <!-- Hero Next Prayer Card -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white shadow-xl islamic-pattern p-6 sm:p-8">
+      <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <!-- Location & Dates -->
+        <div class="md:col-span-7 space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold text-amber-300">
+              <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+              <span id="heroLocation">تيارت، الجزائر</span>
+            </span>
+            <span id="sourceBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950/50 border border-white/10 text-[11px] text-emerald-100">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span id="sourceText">جاري التحديث...</span>
+            </span>
+          </div>
+
+          <div class="space-y-1">
+            <p id="gregorianDate" class="text-sm sm:text-base text-emerald-100/90 font-medium">—</p>
+            <p id="hijriDate" class="text-lg sm:text-xl font-bold text-amber-300">—</p>
+          </div>
+
+          <p id="methodBadgeText" class="text-xs text-emerald-200/80 flex items-center gap-1.5">
+            <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+            <span>—</span>
+          </p>
+        </div>
+
+        <!-- Next Prayer Countdown -->
+        <div class="md:col-span-5 bg-black/25 backdrop-blur-md rounded-2xl p-5 border border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="nextPrayerLabel" class="text-xs font-semibold text-emerald-200">الصلاة القادمة</span>
+            <span id="nextPrayerTimeChip" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 tabular-nums">--:--</span>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 id="nextPrayerName" class="text-2xl sm:text-3xl font-extrabold text-white">—</h3>
+            <div id="countdownTimer" class="text-2xl sm:text-3xl font-bold text-amber-400 tabular-nums tracking-tight" dir="ltr">00:00:00</div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden">
+              <div id="progressBar" class="h-full bg-gradient-to-l from-amber-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-emerald-200/80">
+              <span id="prevPrayerLabel">السابقة: —</span>
+              <span id="remainingLabel">المتبقي</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prayer Times Grid -->
+    <section aria-label="أوقات الصلاة اليومية">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 id="todayPrayersHeading" class="text-base sm:text-lg font-bold text-stone-800 dark:text-stone-100 flex items-center gap-2">
+          <i data-lucide="sun" class="w-5 h-5 text-amber-500"></i>
+          <span>مواقيت الصلاة اليوم</span>
+        </h2>
+        <span id="currentClock" class="text-xs sm:text-sm font-semibold text-stone-500 dark:text-stone-400 tabular-nums" dir="ltr">--:--:--</span>
+      </div>
+
+      <div id="prayersGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+        <!-- Cards rendered by JS -->
+      </div>
+    </section>
+
+    <!-- Additional Sunnah / Astronomical Times -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200/90 dark:border-slate-800 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 text-sm">
+      <div class="flex items-center gap-6 flex-wrap">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-stone-100 dark:bg-slate-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+            <i data-lucide="sunrise" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <p id="imsakLabel" class="text-[11px] text-stone-500 dark:text-stone-400">الإمساك</p>
+            <p id="imsakTime" class="font-bold tabular-nums text-stone-800 dark:text-stone-100">--:--</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-stone-100 dark:bg-slate-800 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <p id="midnightLabel" class="text-[11px] text-stone-500 dark:text-stone-400">منتصف الليل الشرعي</p>
+            <p id="midnightTime" class="font-bold tabular-nums text-stone-800 dark:text-stone-100">--:--</p>
+          </div>
+        </div>
+      </div>
+
+      <button id="refreshBtn" type="button" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1.5">
+        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+        <span id="refreshBtnText">تحديث المواقيت</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- PAGE 3: TEAM PAGE (فريق العمل)                            -->
+  <!-- ========================================================= -->
+  <section id="teamPage" class="hidden flex-1 flex flex-col justify-center islamic-pattern-subtle py-10 sm:py-16 px-4 sm:px-6 page-enter">
+    <div class="max-w-3xl mx-auto w-full">
+      <div class="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-2xl p-7 sm:p-12 text-center space-y-6">
+        <!-- Decorative Top Accent -->
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-800 to-emerald-950 dark:from-emerald-600 dark:to-emerald-800 text-amber-400 flex items-center justify-center shadow-lg">
+          <i data-lucide="users" class="w-8 h-8"></i>
+        </div>
+
+        <div class="space-y-2">
+          <span id="teamBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-bold border border-emerald-200 dark:border-emerald-800">
+            فريق العمل
+          </span>
+          <h2 id="teamCreatorLine" class="text-2xl sm:text-3xl font-black text-emerald-950 dark:text-white leading-snug pt-1">
+            تم إنشاء هذا الموقع من طرف <span class="text-amber-600 dark:text-amber-400">قرمال يونس</span>
+          </h2>
+        </div>
+
+        <div class="bg-stone-50 dark:bg-slate-800/60 rounded-2xl border border-stone-200/70 dark:border-slate-700/70 p-5 sm:p-7 text-sm sm:text-base text-stone-700 dark:text-stone-200 leading-loose">
+          <p id="teamThankMessage">
+            أهلاً بك أيها الزائر الكريم في موقع صلاتي. أتقدّم إليك بجزيل الشكر والامتنان لاختيارك هذا الموقع رفيقاً لك في يومك لمعرفة مواقيت الصلاة والمحافظة عليها في أوقاتها. لقد بُني هذا العمل بحبٍّ وإخلاص ليكون بسيطاً، دقيقاً، وميسّراً لكل مسلم في أي مكان حول العالم، أينما كان بلده أو مدينته. أسأل الله العظيم أن يبارك لك في وقتك، وأن يتقبل منك صلاتك وطاعاتك، وأن يجعل هذا الجهد المتواضع سبباً في تذكيرك بأحب الأعمال إلى الله، وصدقةً جاريةً تنفع الناس وتيسّر عليهم عبادتهم. شكراً لثقتك ودعمك، ودمت في حفظ الله ورعايته.
+          </p>
+        </div>
+
+        <!-- Thank Button with Hearts in background on hover + "عفوا" below -->
+        <div class="thank-wrapper pt-2 flex flex-col items-center gap-3">
+          <button id="thankBtn" type="button" class="thank-btn group relative overflow-hidden px-10 py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-pink-500 text-white font-extrabold text-lg shadow-lg shadow-rose-600/25 transition-all duration-300 hover:scale-[1.04] active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-rose-300/50">
+            <!-- Hearts Background Layer (Revealed on Hover) -->
+            <span class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+              <svg class="heart-item heart-1 absolute -top-1 right-3 w-6 h-6 text-white/30" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+              <svg class="heart-item heart-2 absolute bottom-0 left-3 w-5 h-5 text-white/35 rotate-12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+              <svg class="heart-item heart-3 absolute top-1 left-10 w-4 h-4 text-rose-200/50 -rotate-12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+              <svg class="heart-item heart-4 absolute -bottom-1 right-12 w-5 h-5 text-rose-200/45 rotate-12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+              <svg class="heart-item heart-5 absolute top-2 right-1/2 w-3.5 h-3.5 text-white/40" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </span>
+
+            <span class="relative z-10 flex items-center gap-2">
+              <i data-lucide="heart" class="w-5 h-5 fill-current"></i>
+              <span id="thankBtnText">شكر</span>
+            </span>
+          </button>
+
+          <p id="youreWelcomeMsg" class="youre-welcome-msg inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-bold text-base shadow-sm">
+            <span>عفوا</span>
+          </p>
+        </div>
+
+        <div class="pt-3 border-t border-stone-100 dark:border-slate-800 flex justify-center gap-3 flex-wrap">
+          <button id="teamGoAppBtn" type="button" class="px-5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <i data-lucide="clock" class="w-4 h-4"></i>
+            <span id="teamGoAppText">الانتقال إلى مواقيت الصلاة</span>
+          </button>
+          <button id="teamGoHomeBtn" type="button" class="px-5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 text-stone-700 dark:text-stone-200 text-xs sm:text-sm font-bold transition">
+            <span id="teamGoHomeText">العودة للرئيسية</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="max-w-5xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-stone-500 dark:text-stone-500">
+    <span id="footerNote">صلاتي — قد تختلف المواقيت بدقائق معدودة حسب الرؤية المحلية والضبط المعتمد في مساجد مدينتك.</span>
+  </footer>
+
+  <script>
+    // =========================================================
+    // 1. Translations (Arabic & English)
+    // =========================================================
+    const I18N = {
+      ar: {
+        pageTitle: 'صلاتي | مواقيت الصلاة الدقيقة',
+        brandTitle: 'صلاتي',
+        brandSubtitle: 'مواقيت الصلاة الدقيقة',
+        navHome: 'الرئيسية',
+        format24: 'نظام 24 ساعة',
+        format12: 'نظام 12 ساعة',
+        langSwitch: 'EN',
+        heroBadge: 'رفيقك اليومي لمعرفة أوقات الصلاة بدقة',
+        landingTitle: 'صلاتي',
+        landingDesc: 'منصة حديثة وسريعة لمعرفة مواقيت الصلاة في جميع الدول العربية والعالمية، مع دعم تحديد موقعك الجغرافي تلقائياً، والتقويم الهجري، والعدّاد التنازلي المباشر للصلاة القادمة.',
+        startBtn: 'ابدأ',
+        feat1Title: 'تحديد الموقع الجغرافي',
+        feat1Desc: 'احصل على مواقيت مدينتك بضغطة زر عبر GPS أو اختر من بين جميع الدول العربية.',
+        feat2Title: 'عداد تنازلي مباشر',
+        feat2Desc: 'متابعة لحظية للوقت المتبقي على الأذان القادم مع شريط تقدم مرئي أنيق.',
+        feat3Title: 'دعم ثنائي اللغة ووضع ليلي',
+        feat3Desc: 'بدّل بسهولة بين العربية والإنجليزية، ومن الوضع الفاتح إلى الوضع الداكن المريح.',
+        selectLocationHeading: 'اختر البلد والمدينة',
+        geoBtn: 'تحديد موقعي تلقائياً',
+        geoLocating: 'جاري تحديد الموقع...',
+        geoDenied: 'تم رفض إذن الموقع الجغرافي. يمكنك اختيار بلدك ومدينتك يدوياً.',
+        geoUnsupported: 'المتصفح لا يدعم خدمة تحديد الموقع الجغرافي.',
+        geoFailed: 'تعذر تحديد موقعك بدقة. يرجى اختيار المدينة يدوياً.',
+        geoSuccess: 'تم تحديد موقعك بنجاح وعرض المواقيت الدقيقة.',
+        saveFav: 'حفظ في المفضلة',
+        savedFav: 'محفوظة في المفضلة',
+        noFavs: 'لا توجد مدن محفوظة بعد',
+        favLabel: 'المفضلة:',
+        countryLabel: 'البلد',
+        cityLabel: 'المدينة',
+        customCityLabel: 'أو اكتب اسم مدينة أخرى',
+        customCityPlaceholder: 'مثال: البليدة، أدرار...',
+        customSuffix: '(مخصصة)',
+        geoCustomLabel: 'موقعي الحالي (GPS)',
+        methodLabel: 'طريقة الحساب',
+        schoolLabel: 'مذهب صلاة العصر:',
+        school0: 'الجمهور (الشافعي/المالكي/الحنبلي)',
+        school1: 'الحنفي',
+        loadingSource: 'جاري الجلب...',
+        apiSource: 'تحديث مباشر',
+        localSource: 'حساب فلكي محلي',
+        nextPrayer: 'الصلاة القادمة',
+        upcomingBadge: 'القادمة',
+        prevPrefix: 'السابقة:',
+        remaining: 'المتبقي',
+        todayPrayers: 'مواقيت الصلاة اليوم',
+        imsak: 'الإمساك',
+        midnight: 'منتصف الليل الشرعي',
+        refresh: 'تحديث المواقيت',
+        footerNote: 'صلاتي — قد تختلف المواقيت بدقائق معدودة حسب الرؤية المحلية والضبط المعتمد في مساجد مدينتك.',
+        navTeam: 'فريق العمل',
+        teamBadge: 'فريق العمل',
+        teamCreatorHtml: 'تم إنشاء هذا الموقع من طرف <span class="text-amber-600 dark:text-amber-400">قرمال يونس</span>',
+        teamThankMessage: 'أهلاً بك أيها الزائر الكريم في موقع صلاتي. أتقدّم إليك بجزيل الشكر والامتنان لاختيارك هذا الموقع رفيقاً لك في يومك لمعرفة مواقيت الصلاة والمحافظة عليها في أوقاتها. لقد بُني هذا العمل بحبٍّ وإخلاص ليكون بسيطاً، دقيقاً، وميسّراً لكل مسلم في أي مكان حول العالم، أينما كان بلده أو مدينته. أسأل الله العظيم أن يبارك لك في وقتك، وأن يتقبل منك صلاتك وطاعاتك، وأن يجعل هذا الجهد المتواضع سبباً في تذكيرك بأحب الأعمال إلى الله، وصدقةً جاريةً تنفع الناس وتيسّر عليهم عبادتهم. شكراً لثقتك ودعمك، ودمت في حفظ الله ورعايته.',
+        thankBtn: 'شكر',
+        youreWelcome: 'عفوا',
+        teamGoApp: 'الانتقال إلى مواقيت الصلاة',
+        teamGoHome: 'العودة للرئيسية',
+        fallbackWarn: (q, fb) => `تعذر جلب مواقيت "${q}" مباشرة، تم عرض المواقيت التقريبية لمدينة ${fb}.`
+      },
+      en: {
+        pageTitle: 'Salati | Accurate Prayer Times',
+        brandTitle: 'Salati',
+        brandSubtitle: 'Accurate Prayer Times',
+        navHome: 'Home',
+        format24: '24-Hour',
+        format12: '12-Hour',
+        langSwitch: 'عربي',
+        heroBadge: 'Your daily companion for accurate prayer times',
+        landingTitle: 'Salati',
+        landingDesc: 'A fast, modern platform for Islamic prayer times across all Arab and global countries, featuring automatic GPS geolocation, Hijri calendar, and a live next-prayer countdown.',
+        startBtn: 'Get Started',
+        feat1Title: 'GPS Geolocation',
+        feat1Desc: 'Get your local prayer times in one click via GPS or browse all Arab countries.',
+        feat2Title: 'Live Countdown',
+        feat2Desc: 'Real-time countdown to the next Adhan with a sleek visual progress bar.',
+        feat3Title: 'Bilingual & Dark Mode',
+        feat3Desc: 'Seamlessly switch between Arabic and English, and between light and dark themes.',
+        selectLocationHeading: 'Select Country & City',
+        geoBtn: 'Detect My Location',
+        geoLocating: 'Locating...',
+        geoDenied: 'Location permission was denied. Please choose your country and city manually.',
+        geoUnsupported: 'Geolocation is not supported by your browser.',
+        geoFailed: 'Could not determine your location. Please select a city manually.',
+        geoSuccess: 'Location detected! Showing accurate prayer times for your coordinates.',
+        saveFav: 'Save Favorite',
+        savedFav: 'Saved',
+        noFavs: 'No saved cities yet',
+        favLabel: 'Favorites:',
+        countryLabel: 'Country',
+        cityLabel: 'City',
+        customCityLabel: 'Or type another city',
+        customCityPlaceholder: 'e.g. Blida, Adrar...',
+        customSuffix: '(Custom)',
+        geoCustomLabel: 'My Location (GPS)',
+        methodLabel: 'Calculation Method',
+        schoolLabel: 'Asr Juristic School:',
+        school0: 'Standard (Shafi/Maliki/Hanbali)',
+        school1: 'Hanafi',
+        loadingSource: 'Updating...',
+        apiSource: 'Live API',
+        localSource: 'Local Astronomical',
+        nextPrayer: 'Next Prayer',
+        upcomingBadge: 'Next',
+        prevPrefix: 'Previous:',
+        remaining: 'Remaining',
+        todayPrayers: "Today's Prayer Times",
+        imsak: 'Imsak',
+        midnight: 'Islamic Midnight',
+        refresh: 'Refresh Times',
+        footerNote: 'Salati — Timings may vary by a few minutes depending on local mosque adjustments.',
+        navTeam: 'Team',
+        teamBadge: 'Team',
+        teamCreatorHtml: 'This website was created by <span class="text-amber-600 dark:text-amber-400">Kermal Younes</span>',
+        teamThankMessage: 'Welcome, dear visitor, to Salati. Thank you sincerely for choosing this website as your daily companion to check prayer times and observe them on time. This project was built with love and dedication to be simple, accurate, and accessible for every Muslim anywhere in the world, regardless of country or city. May Allah bless your time, accept your prayers and good deeds, and make this humble effort a source of benefit and ease for everyone. Thank you for your trust and support.',
+        thankBtn: 'Thanks',
+        youreWelcome: "You're welcome",
+        teamGoApp: 'Go to Prayer Times',
+        teamGoHome: 'Back to Home',
+        fallbackWarn: (q, fb) => `Could not fetch live timings for "${q}", showing approximate times for ${fb}.`
+      }
+    };
+
+    // =========================================================
+    // 2. Grounded Countries (All 22 Arab Countries + Global)
+    // =========================================================
+    const METHODS = [
+      { id: 19, ar: 'وزارة الشؤون الدينية والأوقاف — الجزائر', en: 'Ministry of Religious Affairs — Algeria', fajr: 18, isha: 17 },
+      { id: 4,  ar: 'جامعة أم القرى — مكة المكرمة', en: 'Umm Al-Qura University, Makkah', fajr: 18.5, ishaMin: 90 },
+      { id: 5,  ar: 'الهيئة المصرية العامة للمساحة', en: 'Egyptian General Authority of Survey', fajr: 19.5, isha: 17.5 },
+      { id: 21, ar: 'وزارة الأوقاف والشؤون الإسلامية — المغرب', en: 'Ministry of Habous & Islamic Affairs — Morocco', fajr: 19, isha: 17 },
+      { id: 18, ar: 'الديوان الوطني التونسي — تونس', en: 'Tunisia Official Method', fajr: 18, isha: 18 },
+      { id: 23, ar: 'وزارة الأوقاف — الأردن', en: 'Ministry of Awqaf — Jordan', fajr: 18, isha: 18 },
+      { id: 16, ar: 'دبي / الإمارات العربية المتحدة', en: 'Dubai / UAE', fajr: 18.2, isha: 18.2 },
+      { id: 8,  ar: 'منطقة الخليج', en: 'Gulf Region', fajr: 19.5, ishaMin: 90 },
+      { id: 9,  ar: 'الكويت', en: 'Kuwait', fajr: 18, isha: 17.5 },
+      { id: 10, ar: 'قطر', en: 'Qatar', fajr: 18, ishaMin: 90 },
+      { id: 13, ar: 'رئاسة الشؤون الدينية — تركيا', en: 'Diyanet — Turkey', fajr: 18, isha: 17 },
+      { id: 12, ar: 'اتحاد المنظمات الإسلامية — فرنسا', en: 'UOIF — France', fajr: 12, isha: 12 },
+      { id: 3,  ar: 'رابطة العالم الإسلامي', en: 'Muslim World League (MWL)', fajr: 18, isha: 17 },
+      { id: 2,  ar: 'الجمعية الإسلامية لأمريكا الشمالية (ISNA)', en: 'ISNA — North America', fajr: 15, isha: 15 },
+      { id: 1,  ar: 'جامعة العلوم الإسلامية — كراتشي', en: 'University of Islamic Sciences, Karachi', fajr: 18, isha: 18 },
+      { id: 17, ar: 'ماليزيا (JAKIM)', en: 'JAKIM — Malaysia', fajr: 20, isha: 18 },
+      { id: 20, ar: 'إندونيسيا (KEMENAG)', en: 'KEMENAG — Indonesia', fajr: 20, isha: 18 }
+    ];
+
+    const COUNTRIES = [
+      {
+        code: 'DZ', ar: 'الجزائر', en: 'Algeria', method: 19, tz: 'Africa/Algiers',
+        cities: [
+          { ar: '01 - أدرار', en: 'Adrar', lat: 27.8742, lng: -0.2939 },
+          { ar: '02 - الشلف', en: 'Chlef', lat: 36.1653, lng: 1.3345 },
+          { ar: '03 - الأغواط', en: 'Laghouat', lat: 33.8000, lng: 2.8651 },
+          { ar: '04 - أم البواقي', en: 'Oum El Bouaghi', lat: 35.8754, lng: 7.1135 },
+          { ar: '05 - باتنة', en: 'Batna', lat: 35.5559, lng: 6.1741 },
+          { ar: '06 - بجاية', en: 'Bejaia', lat: 36.7509, lng: 5.0567 },
+          { ar: '07 - بسكرة', en: 'Biskra', lat: 34.8504, lng: 5.7280 },
+          { ar: '08 - بشار', en: 'Bechar', lat: 31.6167, lng: -2.2167 },
+          { ar: '09 - البليدة', en: 'Blida', lat: 36.4700, lng: 2.8277 },
+          { ar: '10 - البويرة', en: 'Bouira', lat: 36.3749, lng: 3.9020 },
+          { ar: '11 - تمنراست', en: 'Tamanrasset', lat: 22.7850, lng: 5.5228 },
+          { ar: '12 - تبسة', en: 'Tebessa', lat: 35.4042, lng: 8.1242 },
+          { ar: '13 - تلمسان', en: 'Tlemcen', lat: 34.8783, lng: -1.3150 },
+          { ar: '14 - تيارت', en: 'Tiaret', lat: 35.3710, lng: 1.3170 },
+          { ar: '15 - تيزي وزو', en: 'Tizi Ouzou', lat: 36.7118, lng: 4.0459 },
+          { ar: '16 - الجزائر العاصمة', en: 'Algiers', lat: 36.7538, lng: 3.0588 },
+          { ar: '17 - الجلفة', en: 'Djelfa', lat: 34.6728, lng: 3.2630 },
+          { ar: '18 - جيجل', en: 'Jijel', lat: 36.8206, lng: 5.7667 },
+          { ar: '19 - سطيف', en: 'Setif', lat: 36.1911, lng: 5.4137 },
+          { ar: '20 - سعيدة', en: 'Saida', lat: 34.8303, lng: 0.1517 },
+          { ar: '21 - سكيكدة', en: 'Skikda', lat: 36.8762, lng: 6.9092 },
+          { ar: '22 - سيدي بلعباس', en: 'Sidi Bel Abbes', lat: 35.1899, lng: -0.6308 },
+          { ar: '23 - عنابة', en: 'Annaba', lat: 36.9000, lng: 7.7667 },
+          { ar: '24 - قالمة', en: 'Guelma', lat: 36.4621, lng: 7.4261 },
+          { ar: '25 - قسنطينة', en: 'Constantine', lat: 36.3650, lng: 6.6147 },
+          { ar: '26 - المدية', en: 'Medea', lat: 36.2642, lng: 2.7539 },
+          { ar: '27 - مستغانم', en: 'Mostaganem', lat: 35.9311, lng: 0.0892 },
+          { ar: '28 - المسيلة', en: "M'Sila", lat: 35.7058, lng: 4.5419 },
+          { ar: '29 - معسكر', en: 'Mascara', lat: 35.3966, lng: 0.1403 },
+          { ar: '30 - ورقلة', en: 'Ouargla', lat: 31.9493, lng: 5.3250 },
+          { ar: '31 - وهران', en: 'Oran', lat: 35.6971, lng: -0.6308 },
+          { ar: '32 - البيض', en: 'El Bayadh', lat: 33.6832, lng: 1.0193 },
+          { ar: '33 - إليزي', en: 'Illizi', lat: 26.4833, lng: 8.4667 },
+          { ar: '34 - برج بوعريريج', en: 'Bordj Bou Arreridj', lat: 36.0732, lng: 4.7611 },
+          { ar: '35 - بومرداس', en: 'Boumerdes', lat: 36.7664, lng: 3.4772 },
+          { ar: '36 - الطارف', en: 'El Tarf', lat: 36.7672, lng: 8.3138 },
+          { ar: '37 - تندوف', en: 'Tindouf', lat: 27.6711, lng: -8.1474 },
+          { ar: '38 - تيسمسيلت', en: 'Tissemsilt', lat: 35.6072, lng: 1.8108 },
+          { ar: '39 - الوادي', en: 'El Oued', lat: 33.3683, lng: 6.8674 },
+          { ar: '40 - خنشلة', en: 'Khenchela', lat: 35.4358, lng: 7.1433 },
+          { ar: '41 - سوق أهراس', en: 'Souk Ahras', lat: 36.2864, lng: 7.9511 },
+          { ar: '42 - تيبازة', en: 'Tipaza', lat: 36.5897, lng: 2.4475 },
+          { ar: '43 - ميلة', en: 'Mila', lat: 36.4503, lng: 6.2644 },
+          { ar: '44 - عين الدفلى', en: 'Ain Defla', lat: 36.2640, lng: 1.9679 },
+          { ar: '45 - النعامة', en: 'Naama', lat: 33.2667, lng: -0.3167 },
+          { ar: '46 - عين تموشنت', en: 'Ain Temouchent', lat: 35.2975, lng: -1.1404 },
+          { ar: '47 - غرداية', en: 'Ghardaia', lat: 32.4909, lng: 3.6735 },
+          { ar: '48 - غليزان', en: 'Relizane', lat: 35.7373, lng: 0.5560 },
+          { ar: '49 - تيميمون', en: 'Timimoun', lat: 29.2639, lng: 0.2310 },
+          { ar: '50 - برج باجي مختار', en: 'Bordj Badji Mokhtar', lat: 21.3292, lng: 0.9553 },
+          { ar: '51 - أولاد جلال', en: 'Ouled Djellal', lat: 34.4167, lng: 5.0667 },
+          { ar: '52 - بني عباس', en: 'Beni Abbes', lat: 30.1322, lng: -2.1667 },
+          { ar: '53 - عين صالح', en: 'In Salah', lat: 27.1935, lng: 2.4607 },
+          { ar: '54 - عين قزام', en: 'In Guezzam', lat: 19.5667, lng: 5.7667 },
+          { ar: '55 - تقرت', en: 'Touggourt', lat: 33.1053, lng: 6.0580 },
+          { ar: '56 - جانت', en: 'Djanet', lat: 24.5547, lng: 9.4844 },
+          { ar: '57 - المغير', en: "El M'Ghair", lat: 33.9506, lng: 5.9242 },
+          { ar: '58 - المنيعة', en: 'El Meniaa', lat: 30.5792, lng: 2.8792 },
+          { ar: '59 - آفلو', en: 'Aflou', lat: 34.1128, lng: 2.1023 },
+          { ar: '60 - بريكة', en: 'Barika', lat: 35.3890, lng: 5.3658 },
+          { ar: '61 - القنطرة', en: 'El Kantara', lat: 35.2225, lng: 5.7064 },
+          { ar: '62 - بئر العاتر', en: 'Bir El Ater', lat: 34.7449, lng: 8.0602 },
+          { ar: '63 - العريشة', en: 'El Aricha', lat: 34.2211, lng: -1.2533 },
+          { ar: '64 - قصر الشلالة', en: 'Ksar Chellala', lat: 35.2122, lng: 2.3189 },
+          { ar: '65 - عين وسارة', en: 'Ain Oussera', lat: 35.4514, lng: 2.9058 },
+          { ar: '66 - مسعد', en: 'Messaad', lat: 34.1543, lng: 3.5031 },
+          { ar: '67 - قصر البخاري', en: 'Ksar El Boukhari', lat: 35.8889, lng: 2.7491 },
+          { ar: '68 - بوسعادة', en: 'Bou Saada', lat: 35.2092, lng: 4.1786 },
+          { ar: '69 - الأبيض سيدي الشيخ', en: 'El Abiodh Sidi Cheikh', lat: 32.8930, lng: 0.5484 }
+        ]
+      },
+      {
+        code: 'SA', ar: 'المملكة العربية السعودية', en: 'Saudi Arabia', method: 4, tz: 'Asia/Riyadh',
+        cities: [
+          { ar: 'مكة المكرمة', en: 'Makkah', lat: 21.3891, lng: 39.8579 },
+          { ar: 'المدينة المنورة', en: 'Madinah', lat: 24.5247, lng: 39.5692 },
+          { ar: 'الرياض', en: 'Riyadh', lat: 24.7136, lng: 46.6753 },
+          { ar: 'جدة', en: 'Jeddah', lat: 21.4858, lng: 39.1925 },
+          { ar: 'الدمام (الشرقية)', en: 'Dammam', lat: 26.4207, lng: 50.0888 },
+          { ar: 'أبها (عسير)', en: 'Abha', lat: 18.2164, lng: 42.5053 },
+          { ar: 'بريدة (القصيم)', en: 'Buraidah' },
+          { ar: 'تبوك', en: 'Tabuk' },
+          { ar: 'حائل', en: 'Hail' },
+          { ar: 'جازان', en: 'Jazan' },
+          { ar: 'نجران', en: 'Najran' },
+          { ar: 'الباحة', en: 'Al Bahah' },
+          { ar: 'سكاكا (الجوف)', en: 'Sakaka' },
+          { ar: 'عرعر (الحدود الشمالية)', en: 'Arar' }
+        ]
+      },
+      {
+        code: 'EG', ar: 'مصر', en: 'Egypt', method: 5, tz: 'Africa/Cairo',
+        cities: [
+          { ar: 'القاهرة', en: 'Cairo', lat: 30.0444, lng: 31.2357 },
+          { ar: 'الإسكندرية', en: 'Alexandria', lat: 31.2001, lng: 29.9187 },
+          { ar: 'الجيزة', en: 'Giza', lat: 30.0131, lng: 31.2089 },
+          { ar: 'القليوبية (بنها)', en: 'Banha' },
+          { ar: 'الدقهلية (المنصورة)', en: 'Mansoura', lat: 31.0409, lng: 31.3785 },
+          { ar: 'الشرقية (الزقازيق)', en: 'Zagazig' },
+          { ar: 'الغربية (طنطا)', en: 'Tanta' },
+          { ar: 'المنوفية (شبين الكوم)', en: 'Shibin El Kom' },
+          { ar: 'البحيرة (دمنهور)', en: 'Damanhur' },
+          { ar: 'كفر الشيخ', en: 'Kafr El Sheikh' },
+          { ar: 'دمياط', en: 'Damietta' },
+          { ar: 'بورسعيد', en: 'Port Said' },
+          { ar: 'الإسماعيلية', en: 'Ismailia' },
+          { ar: 'السويس', en: 'Suez' },
+          { ar: 'الفيوم', en: 'Faiyum' },
+          { ar: 'بني سويف', en: 'Beni Suef' },
+          { ar: 'المنيا', en: 'Minya' },
+          { ar: 'أسيوط', en: 'Asyut' },
+          { ar: 'سوهاج', en: 'Sohag' },
+          { ar: 'قنا', en: 'Qena' },
+          { ar: 'الأقصر', en: 'Luxor', lat: 25.6872, lng: 32.6396 },
+          { ar: 'أسوان', en: 'Aswan', lat: 24.0889, lng: 32.8998 },
+          { ar: 'البحر الأحمر (الغردقة)', en: 'Hurghada' },
+          { ar: 'الوادي الجديد (الخارجة)', en: 'Kharga' },
+          { ar: 'مطروح (مرسى مطروح)', en: 'Marsa Matruh' },
+          { ar: 'شمال سيناء (العريش)', en: 'Arish' },
+          { ar: 'جنوب سيناء (الطور)', en: 'El Tor' }
+        ]
+      },
+      {
+        code: 'MA', ar: 'المغرب', en: 'Morocco', method: 21, tz: 'Africa/Casablanca',
+        cities: [
+          { ar: 'الرباط', en: 'Rabat', lat: 34.0209, lng: -6.8416 },
+          { ar: 'الدار البيضاء', en: 'Casablanca', lat: 33.5731, lng: -7.5898 },
+          { ar: 'مراكش', en: 'Marrakech', lat: 31.6295, lng: -7.9811 },
+          { ar: 'فاس', en: 'Fes', lat: 34.0181, lng: -5.0078 },
+          { ar: 'طنجة', en: 'Tangier', lat: 35.7595, lng: -5.8340 },
+          { ar: 'أكادير', en: 'Agadir', lat: 30.4278, lng: -9.5981 },
+          { ar: 'وجدة', en: 'Oujda' },
+          { ar: 'مكناس', en: 'Meknes' },
+          { ar: 'تطوان', en: 'Tetouan' },
+          { ar: 'بني ملال', en: 'Beni Mellal' },
+          { ar: 'الرشيدية', en: 'Errachidia' },
+          { ar: 'كلميم', en: 'Guelmim' },
+          { ar: 'العيون', en: 'Laayoune' },
+          { ar: 'الداخلة', en: 'Dakhla' }
+        ]
+      },
+      {
+        code: 'TN', ar: 'تونس', en: 'Tunisia', method: 18, tz: 'Africa/Tunis',
+        cities: [
+          { ar: 'تونس العاصمة', en: 'Tunis', lat: 36.8065, lng: 10.1815 },
+          { ar: 'أريانة', en: 'Ariana' },
+          { ar: 'بن عروس', en: 'Ben Arous' },
+          { ar: 'منوبة', en: 'Manouba' },
+          { ar: 'نابل', en: 'Nabeul' },
+          { ar: 'زغوان', en: 'Zaghouan' },
+          { ar: 'بنزرت', en: 'Bizerte' },
+          { ar: 'باجة', en: 'Beja' },
+          { ar: 'جندوبة', en: 'Jendouba' },
+          { ar: 'الكاف', en: 'El Kef' },
+          { ar: 'سليانة', en: 'Siliana' },
+          { ar: 'سوسة', en: 'Sousse', lat: 35.8256, lng: 10.6369 },
+          { ar: 'المنستير', en: 'Monastir' },
+          { ar: 'المهدية', en: 'Mahdia' },
+          { ar: 'صفاقس', en: 'Sfax', lat: 34.7406, lng: 10.7603 },
+          { ar: 'القيروان', en: 'Kairouan', lat: 35.6781, lng: 10.0963 },
+          { ar: 'القصرين', en: 'Kasserine' },
+          { ar: 'سيدي بوزيد', en: 'Sidi Bouzid' },
+          { ar: 'قابس', en: 'Gabes', lat: 33.8815, lng: 10.0982 },
+          { ar: 'مدنين', en: 'Medenine' },
+          { ar: 'تطاوين', en: 'Tataouine' },
+          { ar: 'قفصة', en: 'Gafsa' },
+          { ar: 'توزر', en: 'Tozeur' },
+          { ar: 'قبلي', en: 'Kebili' }
+        ]
+      },
+      {
+        code: 'AE', ar: 'الإمارات العربية المتحدة', en: 'United Arab Emirates', method: 16, tz: 'Asia/Dubai',
+        cities: [
+          { ar: 'دبي', en: 'Dubai', lat: 25.2048, lng: 55.2708 },
+          { ar: 'أبو ظبي', en: 'Abu Dhabi', lat: 24.4539, lng: 54.3773 },
+          { ar: 'الشارقة', en: 'Sharjah', lat: 25.3463, lng: 55.4209 },
+          { ar: 'عجمان', en: 'Ajman' },
+          { ar: 'أم القيوين', en: 'Umm Al Quwain' },
+          { ar: 'رأس الخيمة', en: 'Ras Al Khaimah' },
+          { ar: 'الفجيرة', en: 'Fujairah' },
+          { ar: 'العين', en: 'Al Ain', lat: 24.1302, lng: 55.8023 }
+        ]
+      },
+      {
+        code: 'JO', ar: 'الأردن', en: 'Jordan', method: 23, tz: 'Asia/Amman',
+        cities: [
+          { ar: 'عمّان', en: 'Amman', lat: 31.9454, lng: 35.9284 },
+          { ar: 'إربد', en: 'Irbid', lat: 32.5568, lng: 35.8469 },
+          { ar: 'الزرقاء', en: 'Zarqa', lat: 32.0728, lng: 36.0880 },
+          { ar: 'البلقاء (السلط)', en: 'Salt' },
+          { ar: 'مادبا', en: 'Madaba' },
+          { ar: 'الكرك', en: 'Karak' },
+          { ar: 'الطفيلة', en: 'Tafilah' },
+          { ar: 'معان', en: 'Maan' },
+          { ar: 'العقبة', en: 'Aqaba', lat: 29.5321, lng: 35.0063 },
+          { ar: 'المفرق', en: 'Mafraq' },
+          { ar: 'جرش', en: 'Jerash' },
+          { ar: 'عجلون', en: 'Ajloun' }
+        ]
+      },
+      {
+        code: 'KW', ar: 'الكويت', en: 'Kuwait', method: 9, tz: 'Asia/Kuwait',
+        cities: [
+          { ar: 'مدينة الكويت (العاصمة)', en: 'Kuwait City', lat: 29.3759, lng: 47.9774 },
+          { ar: 'حولي', en: 'Hawalli', lat: 29.3328, lng: 48.0286 },
+          { ar: 'الفروانية', en: 'Farwaniya' },
+          { ar: 'الأحمدي', en: 'Ahmadi', lat: 29.0769, lng: 48.0839 },
+          { ar: 'الجهراء', en: 'Jahra' },
+          { ar: 'مبارك الكبير', en: 'Mubarak Al-Kabeer' }
+        ]
+      },
+      {
+        code: 'QA', ar: 'قطر', en: 'Qatar', method: 10, tz: 'Asia/Qatar',
+        cities: [
+          { ar: 'الدوحة', en: 'Doha', lat: 25.2854, lng: 51.5310 },
+          { ar: 'الريان', en: 'Al Rayyan' },
+          { ar: 'الوكرة', en: 'Al Wakrah', lat: 25.1715, lng: 51.6034 },
+          { ar: 'الخور', en: 'Al Khor', lat: 25.6804, lng: 51.4969 },
+          { ar: 'أم صلال', en: 'Umm Salal' },
+          { ar: 'الشمال', en: 'Madinat ash Shamal' },
+          { ar: 'الضعاين', en: 'Al Daayen' },
+          { ar: 'الشحانية', en: 'Al Shahaniya' }
+        ]
+      },
+      {
+        code: 'IQ', ar: 'العراق', en: 'Iraq', method: 3, tz: 'Asia/Baghdad',
+        cities: [
+          { ar: 'بغداد', en: 'Baghdad', lat: 33.3152, lng: 44.3661 },
+          { ar: 'البصرة', en: 'Basra', lat: 30.5085, lng: 47.7804 },
+          { ar: 'نينوى (الموصل)', en: 'Mosul', lat: 36.3350, lng: 43.1189 },
+          { ar: 'أربيل', en: 'Erbil', lat: 36.1911, lng: 44.0092 },
+          { ar: 'السليمانية', en: 'Sulaymaniyah' },
+          { ar: 'دهوك', en: 'Duhok' },
+          { ar: 'كركوك', en: 'Kirkuk' },
+          { ar: 'الأنبار (الرمادي)', en: 'Ramadi' },
+          { ar: 'بابل (الحلة)', en: 'Hillah' },
+          { ar: 'كربلاء', en: 'Karbala', lat: 32.6160, lng: 44.0249 },
+          { ar: 'النجف', en: 'Najaf', lat: 32.0000, lng: 44.3360 },
+          { ar: 'صلاح الدين (تكريت)', en: 'Tikrit' },
+          { ar: 'ديالى (بعقوبة)', en: 'Baqubah' },
+          { ar: 'واسط (الكوت)', en: 'Kut' },
+          { ar: 'ذي قار (الناصرية)', en: 'Nasiriyah' },
+          { ar: 'ميسان (العمارة)', en: 'Amarah' },
+          { ar: 'القادسية (الديوانية)', en: 'Diwaniyah' },
+          { ar: 'المثنى (السماوة)', en: 'Samawah' }
+        ]
+      },
+      {
+        code: 'PS', ar: 'فلسطين', en: 'Palestine', method: 23, tz: 'Asia/Jerusalem',
+        cities: [
+          { ar: 'القدس', en: 'Jerusalem', lat: 31.7683, lng: 35.2137 },
+          { ar: 'غزة', en: 'Gaza', lat: 31.5017, lng: 34.4668 },
+          { ar: 'رام الله والبيرة', en: 'Ramallah', lat: 31.9038, lng: 35.2034 },
+          { ar: 'نابلس', en: 'Nablus', lat: 32.2211, lng: 35.2544 },
+          { ar: 'الخليل', en: 'Hebron', lat: 31.5326, lng: 35.0998 },
+          { ar: 'بيت لحم', en: 'Bethlehem' },
+          { ar: 'جنين', en: 'Jenin' },
+          { ar: 'طولكرم', en: 'Tulkarm' },
+          { ar: 'قلقيلية', en: 'Qalqilya' },
+          { ar: 'أريحا', en: 'Jericho' },
+          { ar: 'سلفيت', en: 'Salfit' },
+          { ar: 'طوباس', en: 'Tubas' },
+          { ar: 'خان يونس', en: 'Khan Yunis' },
+          { ar: 'رفح', en: 'Rafah' },
+          { ar: 'دير البلح', en: 'Deir al-Balah' }
+        ]
+      },
+      {
+        code: 'LB', ar: 'لبنان', en: 'Lebanon', method: 5, tz: 'Asia/Beirut',
+        cities: [
+          { ar: 'بيروت', en: 'Beirut', lat: 33.8938, lng: 35.5018 },
+          { ar: 'طرابلس (الشمال)', en: 'Tripoli', lat: 34.4335, lng: 35.8442 },
+          { ar: 'صيدا (الجنوب)', en: 'Sidon', lat: 33.5571, lng: 35.3729 },
+          { ar: 'زحلة (البقاع)', en: 'Zahle' },
+          { ar: 'بعلبك', en: 'Baalbek' },
+          { ar: 'النبطية', en: 'Nabatieh' },
+          { ar: 'جونية (جبل لبنان)', en: 'Jounieh' },
+          { ar: 'حلبا (عكار)', en: 'Halba' }
+        ]
+      },
+      {
+        code: 'SY', ar: 'سوريا', en: 'Syria', method: 5, tz: 'Asia/Damascus',
+        cities: [
+          { ar: 'دمشق', en: 'Damascus', lat: 33.5138, lng: 36.2765 },
+          { ar: 'حلب', en: 'Aleppo', lat: 36.2021, lng: 37.1343 },
+          { ar: 'حمص', en: 'Homs', lat: 34.7324, lng: 36.7137 },
+          { ar: 'حماة', en: 'Hama' },
+          { ar: 'اللاذقية', en: 'Latakia', lat: 35.5317, lng: 35.7901 },
+          { ar: 'طرطوس', en: 'Tartus' },
+          { ar: 'إدلب', en: 'Idlib' },
+          { ar: 'درعا', en: 'Daraa' },
+          { ar: 'السويداء', en: 'As-Suwayda' },
+          { ar: 'القنيطرة', en: 'Quneitra' },
+          { ar: 'دير الزور', en: 'Deir ez-Zor' },
+          { ar: 'الرقة', en: 'Raqqa' },
+          { ar: 'الحسكة', en: 'Al-Hasakah' }
+        ]
+      },
+      {
+        code: 'OM', ar: 'عُمان', en: 'Oman', method: 8, tz: 'Asia/Muscat',
+        cities: [
+          { ar: 'مسقط', en: 'Muscat', lat: 23.5880, lng: 58.3829 },
+          { ar: 'صلالة (ظفار)', en: 'Salalah', lat: 17.0151, lng: 54.0924 },
+          { ar: 'صحار (شمال الباطنة)', en: 'Sohar', lat: 24.3474, lng: 56.7094 },
+          { ar: 'نزوى (الداخلية)', en: 'Nizwa' },
+          { ar: 'صور (جنوب الشرقية)', en: 'Sur' },
+          { ar: 'إبراء (شمال الشرقية)', en: 'Ibra' },
+          { ar: 'عبري (الظاهرة)', en: 'Ibri' },
+          { ar: 'البريمي', en: 'Al Buraimi' },
+          { ar: 'خصب (مسندم)', en: 'Khasab' },
+          { ar: 'هيماء (الوسطى)', en: 'Haima' }
+        ]
+      },
+      {
+        code: 'BH', ar: 'البحرين', en: 'Bahrain', method: 8, tz: 'Asia/Bahrain',
+        cities: [
+          { ar: 'المنامة (العاصمة)', en: 'Manama', lat: 26.2285, lng: 50.5860 },
+          { ar: 'المحرق', en: 'Muharraq', lat: 26.2572, lng: 50.6119 },
+          { ar: 'الرفاع (الجنوبية)', en: 'Riffa', lat: 26.1300, lng: 50.5550 },
+          { ar: 'مدينة حمد (الشمالية)', en: 'Hamad Town' }
+        ]
+      },
+      {
+        code: 'LY', ar: 'ليبيا', en: 'Libya', method: 5, tz: 'Africa/Tripoli',
+        cities: [
+          { ar: 'طرابلس', en: 'Tripoli', lat: 32.8872, lng: 13.1913 },
+          { ar: 'بنغازي', en: 'Benghazi', lat: 32.1194, lng: 20.0868 },
+          { ar: 'مصراتة', en: 'Misrata', lat: 32.3754, lng: 15.0925 },
+          { ar: 'الزاوية', en: 'Zawiya' },
+          { ar: 'سبها', en: 'Sabha' },
+          { ar: 'البيضاء', en: 'Bayda' },
+          { ar: 'درنة', en: 'Derna' },
+          { ar: 'طبرق', en: 'Tobruk' },
+          { ar: 'سرت', en: 'Sirte' },
+          { ar: 'غريان', en: 'Gharyan' }
+        ]
+      },
+      {
+        code: 'SD', ar: 'السودان', en: 'Sudan', method: 5, tz: 'Africa/Khartoum',
+        cities: [
+          { ar: 'الخرطوم', en: 'Khartoum', lat: 15.5007, lng: 32.5599 },
+          { ar: 'أم درمان', en: 'Omdurman', lat: 15.6445, lng: 32.4777 },
+          { ar: 'بورتسودان (البحر الأحمر)', en: 'Port Sudan', lat: 19.6158, lng: 37.2164 },
+          { ar: 'ود مدني (الجزيرة)', en: 'Wad Madani' },
+          { ar: 'الأبيض (شمال كردفان)', en: 'El Obeid' },
+          { ar: 'الفاشر (شمال دارفور)', en: 'Al Fashir' },
+          { ar: 'نيالا (جنوب دارفور)', en: 'Nyala' },
+          { ar: 'كسلا', en: 'Kassala' },
+          { ar: 'القضارف', en: 'Gedaref' },
+          { ar: 'عطبرة (نهر النيل)', en: 'Atbara' },
+          { ar: 'دنقلا (الشمالية)', en: 'Dongola' }
+        ]
+      },
+      {
+        code: 'YE', ar: 'اليمن', en: 'Yemen', method: 4, tz: 'Asia/Aden',
+        cities: [
+          { ar: 'صنعاء', en: 'Sanaa', lat: 15.3694, lng: 44.1910 },
+          { ar: 'عدن', en: 'Aden', lat: 12.7855, lng: 45.0187 },
+          { ar: 'تعز', en: 'Taiz', lat: 13.5789, lng: 44.0219 },
+          { ar: 'الحديدة', en: 'Al Hudaydah' },
+          { ar: 'إب', en: 'Ibb' },
+          { ar: 'المكلا (حضرموت)', en: 'Mukalla', lat: 14.5425, lng: 49.1242 },
+          { ar: 'ذمار', en: 'Dhamar' },
+          { ar: 'مأرب', en: 'Marib' },
+          { ar: 'صعدة', en: 'Sadah' },
+          { ar: 'عتق (شبوة)', en: 'Ataq' }
+        ]
+      },
+      {
+        code: 'MR', ar: 'موريتانيا', en: 'Mauritania', method: 3, tz: 'Africa/Nouakchott',
+        cities: [
+          { ar: 'نواكشوط', en: 'Nouakchott', lat: 18.0735, lng: -15.9582 },
+          { ar: 'نواذيبو', en: 'Nouadhibou', lat: 20.9419, lng: -17.0384 },
+          { ar: 'كيفه (العصابة)', en: 'Kiffa' },
+          { ar: 'كيهيدي (كوركول)', en: 'Kaedi' },
+          { ar: 'روصو (الترارزة)', en: 'Rosso' },
+          { ar: 'أطار (آدرار)', en: 'Atar' },
+          { ar: 'الزويرات (تيرس زمور)', en: 'Zouerat' },
+          { ar: 'النعمة (الحوض الشرقي)', en: 'Nema' },
+          { ar: 'العيون (الحوض الغربي)', en: 'Aioun' },
+          { ar: 'تجكجة (تكانت)', en: 'Tidjikja' },
+          { ar: 'ألاك (لبراكنة)', en: 'Aleg' },
+          { ar: 'سيلبابي (كيدي ماغا)', en: 'Selibaby' },
+          { ar: 'أكجوجت (إينشيري)', en: 'Akjoujt' }
+        ]
+      },
+      {
+        code: 'SO', ar: 'الصومال', en: 'Somalia', method: 3, tz: 'Africa/Mogadishu',
+        cities: [
+          { ar: 'مقديشو', en: 'Mogadishu', lat: 2.0469, lng: 45.3182 },
+          { ar: 'هرجيسا', en: 'Hargeisa', lat: 9.5624, lng: 44.0770 },
+          { ar: 'بوصاصو', en: 'Bosaso' },
+          { ar: 'كسمايو', en: 'Kismayo' },
+          { ar: 'بيدوا', en: 'Baidoa' },
+          { ar: 'غاروي', en: 'Garowe' }
+        ]
+      },
+      {
+        code: 'DJ', ar: 'جيبوتي', en: 'Djibouti', method: 3, tz: 'Africa/Djibouti',
+        cities: [
+          { ar: 'جيبوتي العاصمة', en: 'Djibouti', lat: 11.5721, lng: 43.1456 },
+          { ar: 'علي صبيح', en: 'Ali Sabieh' },
+          { ar: 'تاجورة', en: 'Tadjourah' },
+          { ar: 'أوبوك', en: 'Obock' },
+          { ar: 'دخيل', en: 'Dikhil' }
+        ]
+      },
+      {
+        code: 'KM', ar: 'جزر القمر', en: 'Comoros', method: 3, tz: 'Indian/Comoro',
+        cities: [
+          { ar: 'موروني (القمر الكبرى)', en: 'Moroni', lat: -11.7172, lng: 43.2473 },
+          { ar: 'موتسامودو (أنجوان)', en: 'Mutsamudu' },
+          { ar: 'فومبوني (موهيلي)', en: 'Fomboni' }
+        ]
+      },
+      {
+        code: 'TR', ar: 'تركيا', en: 'Turkey', method: 13, tz: 'Europe/Istanbul',
+        cities: [
+          { ar: 'إسطنبول', en: 'Istanbul', lat: 41.0082, lng: 28.9784 },
+          { ar: 'أنقرة', en: 'Ankara', lat: 39.9334, lng: 32.8597 },
+          { ar: 'إزمير', en: 'Izmir', lat: 38.4237, lng: 27.1428 },
+          { ar: 'بورصة', en: 'Bursa' },
+          { ar: 'أنطاليا', en: 'Antalya' }
+        ]
+      },
+      {
+        code: 'FR', ar: 'فرنسا', en: 'France', method: 12, tz: 'Europe/Paris',
+        cities: [
+          { ar: 'باريس', en: 'Paris', lat: 48.8566, lng: 2.3522 },
+          { ar: 'ليون', en: 'Lyon', lat: 45.7640, lng: 4.8357 },
+          { ar: 'مرسيليا', en: 'Marseille', lat: 43.2965, lng: 5.3698 },
+          { ar: 'تولوز', en: 'Toulouse' },
+          { ar: 'ليل', en: 'Lille' }
+        ]
+      },
+      {
+        code: 'GB', ar: 'المملكة المتحدة', en: 'United Kingdom', method: 3, tz: 'Europe/London',
+        cities: [
+          { ar: 'لندن', en: 'London', lat: 51.5074, lng: -0.1278 },
+          { ar: 'برمنغهام', en: 'Birmingham', lat: 52.4862, lng: -1.8904 },
+          { ar: 'مانشستر', en: 'Manchester', lat: 53.4808, lng: -2.2426 },
+          { ar: 'ليدز', en: 'Leeds' }
+        ]
+      },
+      {
+        code: 'DE', ar: 'ألمانيا', en: 'Germany', method: 3, tz: 'Europe/Berlin',
+        cities: [
+          { ar: 'برلين', en: 'Berlin', lat: 52.5200, lng: 13.4050 },
+          { ar: 'ميونخ', en: 'Munich', lat: 48.1351, lng: 11.5820 },
+          { ar: 'فرانكفورت', en: 'Frankfurt', lat: 50.1109, lng: 8.6821 },
+          { ar: 'هامبورغ', en: 'Hamburg' }
+        ]
+      },
+      {
+        code: 'US', ar: 'الولايات المتحدة', en: 'United States', method: 2, tz: 'America/New_York',
+        cities: [
+          { ar: 'نيويورك', en: 'New York', lat: 40.7128, lng: -74.0060, tz: 'America/New_York' },
+          { ar: 'شيكاغو', en: 'Chicago', lat: 41.8781, lng: -87.6298, tz: 'America/Chicago' },
+          { ar: 'لوس أنجلوس', en: 'Los Angeles', lat: 34.0522, lng: -118.2437, tz: 'America/Los_Angeles' },
+          { ar: 'ديترويت', en: 'Detroit', lat: 42.3314, lng: -83.0458, tz: 'America/Detroit' },
+          { ar: 'هيوستن', en: 'Houston', lat: 29.7604, lng: -95.3698, tz: 'America/Chicago' }
+        ]
+      },
+      {
+        code: 'CA', ar: 'كندا', en: 'Canada', method: 2, tz: 'America/Toronto',
+        cities: [
+          { ar: 'تورونتو', en: 'Toronto', lat: 43.6532, lng: -79.3832 },
+          { ar: 'مونتريال', en: 'Montreal', lat: 45.5017, lng: -73.5673 },
+          { ar: 'أوتاوا', en: 'Ottawa', lat: 45.4215, lng: -75.6972 },
+          { ar: 'فانكوفر', en: 'Vancouver', lat: 49.2827, lng: -123.1207, tz: 'America/Vancouver' }
+        ]
+      },
+      {
+        code: 'MY', ar: 'ماليزيا', en: 'Malaysia', method: 17, tz: 'Asia/Kuala_Lumpur',
+        cities: [
+          { ar: 'كوالالمبور', en: 'Kuala Lumpur', lat: 3.1390, lng: 101.6869 },
+          { ar: 'بينانج', en: 'George Town' }
+        ]
+      },
+      {
+        code: 'ID', ar: 'إندونيسيا', en: 'Indonesia', method: 20, tz: 'Asia/Jakarta',
+        cities: [
+          { ar: 'جاكرتا', en: 'Jakarta', lat: -6.2088, lng: 106.8456 },
+          { ar: 'سورابايا', en: 'Surabaya' }
+        ]
+      }
+    ];
+
+    const PRAYER_META = [
+      { key: 'Fajr', ar: 'الفجر', en: 'Fajr', icon: 'sunrise', color: 'text-sky-600 dark:text-sky-400' },
+      { key: 'Sunrise', ar: 'الشروق', en: 'Sunrise', icon: 'sun', color: 'text-amber-500 dark:text-amber-400' },
+      { key: 'Dhuhr', ar: 'الظهر', en: 'Dhuhr', icon: 'sun-medium', color: 'text-orange-500 dark:text-orange-400' },
+      { key: 'Asr', ar: 'العصر', en: 'Asr', icon: 'cloud-sun', color: 'text-amber-600 dark:text-amber-400' },
+      { key: 'Maghrib', ar: 'المغرب', en: 'Maghrib', icon: 'sunset', color: 'text-rose-600 dark:text-rose-400' },
+      { key: 'Isha', ar: 'العشاء', en: 'Isha', icon: 'moon-star', color: 'text-indigo-600 dark:text-indigo-400' }
+    ];
+
+    // =========================================================
+    // 3. App State
+    // =========================================================
+    const state = {
+      currentPage: 'landing', // 'landing' | 'app'
+      lang: 'ar',             // 'ar' | 'en'
+      countryCode: 'DZ',
+      cityEn: 'Tiaret',
+      cityAr: 'تيارت',
+      isCustomCity: false,
+      geoCoords: null,        // { lat, lng, labelAr, labelEn } when using GPS
+      methodId: 19,
+      school: 0,
+      timeFormat: '24',
+      darkMode: false,
+      timings: null,
+      hijriTextAr: '',
+      hijriTextEn: '',
+      timezone: 'Africa/Algiers',
+      dataSource: 'loading',  // 'api' | 'local' | 'loading'
+      favorites: [],
+      timerInterval: null
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.ar[key] || key;
+    }
+
+    function loadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
+
+    // =========================================================
+    // 4. Page Navigation & Language / Theme Application
+    // =========================================================
+    function navigateTo(page) {
+      state.currentPage = page;
+      const landing = document.getElementById('landingPage');
+      const app = document.getElementById('appPage');
+      const team = document.getElementById('teamPage');
+      const navBack = document.getElementById('navBackHomeBtn');
+      const fmtBtn = document.getElementById('formatToggleBtn');
+
+      landing.classList.add('hidden');
+      app.classList.add('hidden');
+      team.classList.add('hidden');
+
+      if (page === 'app') {
+        app.classList.remove('hidden');
+        navBack.classList.remove('hidden');
+        fmtBtn.classList.remove('hidden');
+        if (!state.timings) {
+          loadPrayerTimes();
+        } else {
+          renderAll();
+        }
+      } else if (page === 'team') {
+        team.classList.remove('hidden');
+        navBack.classList.remove('hidden');
+        fmtBtn.classList.add('hidden');
+      } else {
+        landing.classList.remove('hidden');
+        navBack.classList.add('hidden');
+        fmtBtn.classList.add('hidden');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function applyLanguage() {
+      const html = document.documentElement;
+      html.lang = state.lang;
+      html.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('pageTitle');
+
+      document.getElementById('brandTitle').textContent = t('brandTitle');
+      document.getElementById('brandSubtitle').textContent = t('brandSubtitle');
+      document.getElementById('navHomeLabel').textContent = t('navHome');
+      document.getElementById('formatLabel').textContent = state.timeFormat === '24' ? t('format24') : t('format12');
+      document.getElementById('langLabel').textContent = t('langSwitch');
+
+      // Landing Page
+      document.getElementById('heroBadge').textContent = t('heroBadge');
+      document.getElementById('landingTitle').textContent = t('landingTitle');
+      document.getElementById('landingDesc').textContent = t('landingDesc');
+      document.getElementById('startBtnText').textContent = t('startBtn');
+      const arrow = document.getElementById('startBtnArrow');
+      arrow.setAttribute('data-lucide', state.lang === 'ar' ? 'arrow-left' : 'arrow-right');
+      arrow.className = state.lang === 'ar'
+        ? 'w-5 h-5 transition-transform duration-300 group-hover:-translate-x-1'
+        : 'w-5 h-5 transition-transform duration-300 group-hover:translate-x-1';
+
+      document.getElementById('feat1Title').textContent = t('feat1Title');
+      document.getElementById('feat1Desc').textContent = t('feat1Desc');
+      document.getElementById('feat2Title').textContent = t('feat2Title');
+      document.getElementById('feat2Desc').textContent = t('feat2Desc');
+      document.getElementById('feat3Title').textContent = t('feat3Title');
+      document.getElementById('feat3Desc').textContent = t('feat3Desc');
+
+      // App Page
+      document.getElementById('selectLocationHeading').textContent = t('selectLocationHeading');
+      document.getElementById('geoBtnText').textContent = t('geoBtn');
+      document.getElementById('countryLabel').textContent = t('countryLabel');
+      document.getElementById('cityLabel').textContent = t('cityLabel');
+      document.getElementById('customCityLabel').textContent = t('customCityLabel');
+      document.getElementById('customCityInput').placeholder = t('customCityPlaceholder');
+      document.getElementById('methodLabel').textContent = t('methodLabel');
+      document.getElementById('schoolLabel').textContent = t('schoolLabel');
+      document.getElementById('schoolBtn0').textContent = t('school0');
+      document.getElementById('schoolBtn1').textContent = t('school1');
+      document.getElementById('nextPrayerLabel').textContent = t('nextPrayer');
+      document.getElementById('remainingLabel').textContent = t('remaining');
+      document.getElementById('todayPrayersHeading').querySelector('span').textContent = t('todayPrayers');
+      document.getElementById('imsakLabel').textContent = t('imsak');
+      document.getElementById('midnightLabel').textContent = t('midnight');
+      document.getElementById('refreshBtnText').textContent = t('refresh');
+      document.getElementById('footerNote').textContent = t('footerNote');
+
+      // Team Page
+      document.getElementById('navTeamLabel').textContent = t('navTeam');
+      document.getElementById('teamBadge').textContent = t('teamBadge');
+      document.getElementById('teamCreatorLine').innerHTML = t('teamCreatorHtml');
+      document.getElementById('teamThankMessage').textContent = t('teamThankMessage');
+      document.getElementById('thankBtnText').textContent = t('thankBtn');
+      document.getElementById('youreWelcomeMsg').querySelector('span').textContent = t('youreWelcome');
+      document.getElementById('teamGoAppText').textContent = t('teamGoApp');
+      document.getElementById('teamGoHomeText').textContent = t('teamGoHome');
+
+      renderAll();
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      if (state.darkMode) {
+        root.classList.add('dark');
+        icon.setAttribute('data-lucide', 'sun');
+      } else {
+        root.classList.remove('dark');
+        icon.setAttribute('data-lucide', 'moon');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================
+    // 5. Astronomical Fallback Engine (PrayTimes Algorithm)
+    // =========================================================
+    function dtr(d) { return (d * Math.PI) / 180.0; }
+    function rtd(r) { return (r * 180.0) / Math.PI; }
+    function fixAngle(a) { return a - 360.0 * Math.floor(a / 360.0); }
+    function fixHour(h) { return h - 24.0 * Math.floor(h / 24.0); }
+
+    function julianDate(year, month, day) {
+      if (month <= 2) { year -= 1; month += 12; }
+      const A = Math.floor(year / 100);
+      const B = 2 - A + Math.floor(A / 4);
+      return Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + B - 1524.5;
+    }
+
+    function sunPosition(jd) {
+      const D = jd - 2451545.0;
+      const g = fixAngle(357.529 + 0.98560028 * D);
+      const q = fixAngle(280.459 + 0.98564736 * D);
+      const L = fixAngle(q + 1.915 * Math.sin(dtr(g)) + 0.020 * Math.sin(dtr(2 * g)));
+      const e = 23.439 - 0.00000036 * D;
+      const RA = rtd(Math.atan2(Math.cos(dtr(e)) * Math.sin(dtr(L)), Math.cos(dtr(L)))) / 15.0;
+      const decl = rtd(Math.asin(Math.sin(dtr(e)) * Math.sin(dtr(L))));
+      const eqt = q / 15.0 - fixHour(RA);
+      return { decl, eqt };
+    }
+
+    function getTimezoneOffsetHours(tz) {
+      try {
+        const now = new Date();
+        const utcDate = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
+        const tzDate = new Date(now.toLocaleString('en-US', { timeZone: tz }));
+        return (tzDate.getTime() - utcDate.getTime()) / 3600000;
+      } catch (e) {
+        return -(new Date().getTimezoneOffset() / 60);
+      }
+    }
+
+    function computeLocalTimings(lat, lng, tz, methodId, school) {
+      const now = new Date();
+      const jd = julianDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      const { decl, eqt } = sunPosition(jd + 0.5 - lng / 360.0);
+      const tzOffset = getTimezoneOffsetHours(tz);
+
+      const method = METHODS.find(m => m.id === methodId) || METHODS[0];
+      const dhuhr = fixHour(12 + tzOffset - lng / 15.0 - eqt);
+
+      function sunAngleTime(angle, ccw) {
+        const num = -Math.sin(dtr(angle)) - Math.sin(dtr(lat)) * Math.sin(dtr(decl));
+        const den = Math.cos(dtr(lat)) * Math.cos(dtr(decl));
+        const cosVal = Math.max(-1, Math.min(1, num / den));
+        const t = rtd(Math.acos(cosVal)) / 15.0;
+        return dhuhr + (ccw ? -t : t);
+      }
+
+      const sunrise = sunAngleTime(0.8333, true);
+      const sunset = sunAngleTime(0.8333, false);
+      const fajr = sunAngleTime(method.fajr || 18, true);
+
+      const shadowFactor = school === 1 ? 2 : 1;
+      const asrAngle = -rtd(Math.atan(1 / (shadowFactor + Math.tan(dtr(Math.abs(lat - decl))))));
+      const asr = sunAngleTime(asrAngle, false);
+
+      const maghrib = sunset;
+      let isha;
+      if (method.ishaMin) {
+        isha = maghrib + method.ishaMin / 60.0;
+      } else {
+        isha = sunAngleTime(method.isha || 17, false);
+      }
+
+      const imsak = fajr - 10 / 60.0;
+      const nightLen = fixHour(sunrise - sunset);
+      const midnight = fixHour(sunset + nightLen / 2.0);
+
+      function fmt(h) {
+        const totalMin = Math.round(fixHour(h) * 60);
+        const hh = Math.floor(totalMin / 60) % 24;
+        const mm = totalMin % 60;
+        return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+      }
+
+      return {
+        Fajr: fmt(fajr),
+        Sunrise: fmt(sunrise),
+        Dhuhr: fmt(dhuhr),
+        Asr: fmt(asr),
+        Maghrib: fmt(maghrib),
+        Isha: fmt(isha),
+        Imsak: fmt(imsak),
+        Midnight: fmt(midnight)
+      };
+    }
+
+    function getFallbackHijriDate(lang) {
+      try {
+        const locale = lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura' : 'en-US-u-ca-islamic-umalqura';
+        const formatted = new Intl.DateTimeFormat(locale, {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).format(new Date());
+        return lang === 'ar' ? `${formatted} هـ` : `${formatted}`;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    // =========================================================
+    // 6. Fetch Prayer Times (Aladhan API + Geolocation + Fallback)
+    // =========================================================
+    async function loadPrayerTimes() {
+      const country = COUNTRIES.find(c => c.code === state.countryCode) || COUNTRIES[0];
+      const cityObj = country.cities.find(c => c.en === state.cityEn);
+
+      if (state.geoCoords) {
+        state.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || country.tz;
+      } else {
+        state.timezone = (cityObj && cityObj.tz) ? cityObj.tz : country.tz;
+      }
+
+      state.dataSource = 'loading';
+      updateSourceBadge();
+      hideBanner();
+
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const dateStr = `${dd}-${mm}-${yyyy}`;
+
+      const url = state.geoCoords
+        ? `https://api.aladhan.com/v1/timings/${dateStr}?latitude=${state.geoCoords.lat}&longitude=${state.geoCoords.lng}&method=${state.methodId}&school=${state.school}`
+        : `https://api.aladhan.com/v1/timingsByCity/${dateStr}?city=${encodeURIComponent(state.cityEn)}&country=${encodeURIComponent(country.en)}&method=${state.methodId}&school=${state.school}`;
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 7000);
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timeoutId);
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.code !== 200 || !json.data || !json.data.timings) {
+          throw new Error('Invalid API response');
+        }
+
+        const tm = json.data.timings;
+        const clean = (val) => (val ? String(val).split(' ')[0].slice(0, 5) : '--:--');
+
+        state.timings = {
+          Fajr: clean(tm.Fajr),
+          Sunrise: clean(tm.Sunrise),
+          Dhuhr: clean(tm.Dhuhr),
+          Asr: clean(tm.Asr),
+          Maghrib: clean(tm.Maghrib),
+          Isha: clean(tm.Isha),
+          Imsak: clean(tm.Imsak),
+          Midnight: clean(tm.Midnight)
+        };
+
+        if (json.data.meta && json.data.meta.timezone) {
+          state.timezone = json.data.meta.timezone;
+        }
+
+        if (json.data.date && json.data.date.hijri) {
+          const h = json.data.date.hijri;
+          const mAr = (h.month && h.month.ar) ? h.month.ar : '';
+          const mEn = (h.month && h.month.en) ? h.month.en : '';
+          state.hijriTextAr = `${h.day} ${mAr} ${h.year} هـ`;
+          state.hijriTextEn = `${h.day} ${mEn} ${h.year} AH`;
+        } else {
+          state.hijriTextAr = getFallbackHijriDate('ar');
+          state.hijriTextEn = getFallbackHijriDate('en');
+        }
+
+        state.dataSource = 'api';
+        renderAll();
+      } catch (err) {
+        const lat = state.geoCoords ? state.geoCoords.lat : ((cityObj && typeof cityObj.lat === 'number') ? cityObj.lat : country.cities[0].lat);
+        const lng = state.geoCoords ? state.geoCoords.lng : ((cityObj && typeof cityObj.lng === 'number') ? cityObj.lng : country.cities[0].lng);
+
+        state.timings = computeLocalTimings(lat, lng, state.timezone, state.methodId, state.school);
+        state.hijriTextAr = getFallbackHijriDate('ar');
+        state.hijriTextEn = getFallbackHijriDate('en');
+        state.dataSource = 'local';
+
+        if (!state.geoCoords && !cityObj) {
+          const fb = country.cities[0];
+          const qName = state.lang === 'ar' ? state.cityAr : state.cityEn;
+          const fbName = state.lang === 'ar' ? fb.ar : fb.en;
+          showBanner(I18N[state.lang].fallbackWarn(qName, fbName), 'warn');
+        }
+        renderAll();
+      }
+    }
+
+    async function detectByIP() {
+      const endpoints = [
+        {
+          url: 'https://get.geojs.io/v1/ip/geo.json',
+          parse: (d) => ({
+            lat: parseFloat(d.latitude),
+            lng: parseFloat(d.longitude),
+            city: d.city || d.region || '',
+            country: d.country || '',
+            tz: ''
+          })
+        },
+        {
+          url: 'https://ipwho.is/',
+          parse: (d) => ({
+            lat: parseFloat(d.latitude),
+            lng: parseFloat(d.longitude),
+            city: d.city || d.region || '',
+            country: d.country || '',
+            tz: (d.timezone && d.timezone.id) ? d.timezone.id : ''
+          })
+        }
+      ];
+
+      for (const ep of endpoints) {
+        try {
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), 5000);
+          const res = await fetch(ep.url, { signal: ctrl.signal });
+          clearTimeout(tid);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const parsed = ep.parse(data);
+          if (!isNaN(parsed.lat) && !isNaN(parsed.lng)) {
+            return parsed;
+          }
+        } catch (e) {
+          // Try next endpoint
+        }
+      }
+      return null;
+    }
+
+    async function applyDetectedCoords(lat, lng, fallbackCity, fallbackCountry) {
+      let labelAr = fallbackCity && fallbackCountry ? `${fallbackCity}، ${fallbackCountry}` : t('geoCustomLabel');
+      let labelEn = fallbackCity && fallbackCountry ? `${fallbackCity}, ${fallbackCountry}` : 'My Location (GPS)';
+
+      try {
+        const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=ar`);
+        if (res.ok) {
+          const data = await res.json();
+          const city = data.city || data.locality || data.principalSubdivision;
+          const country = data.countryName;
+          if (city && country) labelAr = `${city}، ${country}`;
+          else if (city) labelAr = city;
+        }
+      } catch (e) {}
+
+      try {
+        const resEn = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`);
+        if (resEn.ok) {
+          const dataEn = await resEn.json();
+          const cityEn = dataEn.city || dataEn.locality || dataEn.principalSubdivision;
+          const countryEn = dataEn.countryName;
+          if (cityEn && countryEn) labelEn = `${cityEn}, ${countryEn}`;
+          else if (cityEn) labelEn = cityEn;
+        }
+      } catch (e) {}
+
+      state.geoCoords = { lat, lng, labelAr, labelEn };
+      state.isCustomCity = false;
+      document.getElementById('geoBtnText').textContent = t('geoBtn');
+      await loadPrayerTimes();
+      showBanner(t('geoSuccess'), 'info');
+    }
+
+    function detectUserLocation() {
+      const geoBtnText = document.getElementById('geoBtnText');
+      geoBtnText.textContent = t('geoLocating');
+
+      const fallbackToIP = async () => {
+        const ipLoc = await detectByIP();
+        if (ipLoc) {
+          await applyDetectedCoords(ipLoc.lat, ipLoc.lng, ipLoc.city, ipLoc.country);
+        } else {
+          geoBtnText.textContent = t('geoBtn');
+          showBanner(t('geoFailed'), 'warn');
+        }
+      };
+
+      if (!navigator.geolocation) {
+        fallbackToIP();
+        return;
+      }
+
+      try {
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            await applyDetectedCoords(pos.coords.latitude, pos.coords.longitude, '', '');
+          },
+          () => {
+            // Browser GPS blocked or denied -> seamlessly fall back to IP geolocation
+            fallbackToIP();
+          },
+          { enableHighAccuracy: false, timeout: 4500, maximumAge: 300000 }
+        );
+      } catch (e) {
+        fallbackToIP();
+      }
+    }
+
+    // =========================================================
+    // 7. Formatting & Time Helpers
+    // =========================================================
+    function formatTimeDisplay(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return '--:--';
+      const [hStr, mStr] = hhmm.split(':');
+      let h = parseInt(hStr, 10);
+      const m = parseInt(mStr, 10);
+      if (isNaN(h) || isNaN(m)) return '--:--';
+
+      if (state.timeFormat === '24') {
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      }
+      const period = state.lang === 'ar' ? (h >= 12 ? 'م' : 'ص') : (h >= 12 ? 'PM' : 'AM');
+      h = h % 12 || 12;
+      return `${h}:${String(m).padStart(2, '0')} ${period}`;
+    }
+
+    function getCityNowParts(tz) {
+      try {
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: tz,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).formatToParts(now);
+        const map = {};
+        parts.forEach(p => { map[p.type] = p.value; });
+        const h = parseInt(map.hour, 10) % 24;
+        const m = parseInt(map.minute, 10);
+        const s = parseInt(map.second, 10);
+        return { h, m, s, totalSeconds: h * 3600 + m * 60 + s };
+      } catch (e) {
+        const now = new Date();
+        const h = now.getHours();
+        const m = now.getMinutes();
+        const s = now.getSeconds();
+        return { h, m, s, totalSeconds: h * 3600 + m * 60 + s };
+      }
+    }
+
+    function timeToSeconds(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 3600 + m * 60;
+    }
+
+    function getNextPrayerInfo() {
+      if (!state.timings) return null;
+      const nowParts = getCityNowParts(state.timezone);
+      const nowSec = nowParts.totalSeconds;
+
+      const schedule = PRAYER_META.map(p => ({
+        ...p,
+        label: state.lang === 'ar' ? p.ar : p.en,
+        time: state.timings[p.key],
+        sec: timeToSeconds(state.timings[p.key])
+      }));
+
+      let nextIdx = schedule.findIndex(p => p.sec > nowSec);
+      let isTomorrow = false;
+      if (nextIdx === -1) {
+        nextIdx = 0;
+        isTomorrow = true;
+      }
+
+      const next = schedule[nextIdx];
+      const prevIdx = (nextIdx - 1 + schedule.length) % schedule.length;
+      const prev = schedule[prevIdx];
+
+      const diffSec = isTomorrow
+        ? (86400 - nowSec) + next.sec
+        : next.sec - nowSec;
+
+      const spanSec = (isTomorrow || nextIdx === 0)
+        ? (86400 - prev.sec) + next.sec
+        : next.sec - prev.sec;
+
+      const elapsedSec = spanSec - diffSec;
+      const progress = spanSec > 0 ? Math.max(0, Math.min(100, (elapsedSec / spanSec) * 100)) : 0;
+
+      const hh = Math.floor(diffSec / 3600);
+      const mm = Math.floor((diffSec % 3600) / 60);
+      const ss = diffSec % 60;
+      const countdown = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+
+      return { next, prev, countdown, progress, nowParts, schedule, nextIdx, isTomorrow };
+    }
+
+    // =========================================================
+    // 8. UI Rendering
+    // =========================================================
+    function renderDropdowns() {
+      const countrySelect = document.getElementById('countrySelect');
+      countrySelect.innerHTML = COUNTRIES.map(c =>
+        `<option value="${c.code}" ${c.code === state.countryCode ? 'selected' : ''}>${state.lang === 'ar' ? c.ar : c.en}</option>`
+      ).join('');
+
+      const country = COUNTRIES.find(c => c.code === state.countryCode) || COUNTRIES[0];
+      const citySelect = document.getElementById('citySelect');
+      citySelect.innerHTML = country.cities.map(city =>
+        `<option value="${city.en}" ${!state.isCustomCity && !state.geoCoords && city.en === state.cityEn ? 'selected' : ''}>${state.lang === 'ar' ? city.ar : city.en}</option>`
+      ).join('');
+
+      if (state.isCustomCity && !state.geoCoords) {
+        const opt = document.createElement('option');
+        opt.value = state.cityEn;
+        opt.textContent = `${state.lang === 'ar' ? state.cityAr : state.cityEn} ${t('customSuffix')}`;
+        opt.selected = true;
+        citySelect.prepend(opt);
+      }
+
+      const methodSelect = document.getElementById('methodSelect');
+      methodSelect.innerHTML = METHODS.map(m =>
+        `<option value="${m.id}" ${m.id === state.methodId ? 'selected' : ''}>${state.lang === 'ar' ? m.ar : m.en}</option>`
+      ).join('');
+
+      document.querySelectorAll('.school-btn').forEach(btn => {
+        const s = parseInt(btn.dataset.school, 10);
+        if (s === state.school) {
+          btn.className = 'school-btn px-3 py-1 rounded-md text-xs font-semibold transition bg-emerald-800 text-white shadow-sm';
+        } else {
+          btn.className = 'school-btn px-3 py-1 rounded-md text-xs font-semibold transition text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white';
+        }
+      });
+    }
+
+    function updateSourceBadge() {
+      const textEl = document.getElementById('sourceText');
+      if (state.dataSource === 'loading') {
+        textEl.textContent = t('loadingSource');
+      } else if (state.dataSource === 'api') {
+        textEl.textContent = t('apiSource');
+      } else {
+        textEl.textContent = t('localSource');
+      }
+    }
+
+    function renderHeroAndCards() {
+      const country = COUNTRIES.find(c => c.code === state.countryCode) || COUNTRIES[0];
+      const method = METHODS.find(m => m.id === state.methodId) || METHODS[0];
+
+      if (state.geoCoords) {
+        document.getElementById('heroLocation').textContent = state.lang === 'ar' ? state.geoCoords.labelAr : state.geoCoords.labelEn;
+      } else {
+        const cityDisplay = state.lang === 'ar' ? state.cityAr : state.cityEn;
+        const countryDisplay = state.lang === 'ar' ? country.ar : country.en;
+        document.getElementById('heroLocation').textContent = state.lang === 'ar'
+          ? `${cityDisplay}، ${countryDisplay}`
+          : `${cityDisplay}, ${countryDisplay}`;
+      }
+
+      document.getElementById('methodBadgeText').querySelector('span').textContent = state.lang === 'ar' ? method.ar : method.en;
+
+      try {
+        const gLocale = state.lang === 'ar' ? 'ar-DZ' : 'en-US';
+        document.getElementById('gregorianDate').textContent = new Intl.DateTimeFormat(gLocale, {
+          timeZone: state.timezone,
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).format(new Date());
+      } catch (e) {
+        document.getElementById('gregorianDate').textContent = new Date().toLocaleDateString();
+      }
+
+      document.getElementById('hijriDate').textContent = (state.lang === 'ar' ? state.hijriTextAr : state.hijriTextEn) || '—';
+      updateSourceBadge();
+
+      if (!state.timings) return;
+
+      document.getElementById('imsakTime').textContent = formatTimeDisplay(state.timings.Imsak);
+      document.getElementById('midnightTime').textContent = formatTimeDisplay(state.timings.Midnight);
+
+      const info = getNextPrayerInfo();
+      if (!info) return;
+
+      const { h, m, s } = info.nowParts;
+      document.getElementById('currentClock').textContent =
+        `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+      document.getElementById('nextPrayerName').textContent = info.next.label;
+      document.getElementById('nextPrayerTimeChip').textContent = formatTimeDisplay(info.next.time);
+      document.getElementById('countdownTimer').textContent = info.countdown;
+      document.getElementById('progressBar').style.width = `${info.progress.toFixed(1)}%`;
+      document.getElementById('prevPrayerLabel').textContent = `${t('prevPrefix')} ${info.prev.label}`;
+
+      const grid = document.getElementById('prayersGrid');
+      grid.innerHTML = info.schedule.map((p, idx) => {
+        const isNext = idx === info.nextIdx;
+        const isPast = !info.isTomorrow && idx < info.nextIdx;
+
+        const cardStyle = isNext
+          ? 'bg-emerald-900 text-white border-amber-400 ring-2 ring-amber-400/50 shadow-md'
+          : isPast
+            ? 'bg-white/70 dark:bg-slate-900/60 border-stone-200/70 dark:border-slate-800/70 opacity-75'
+            : 'bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-800 shadow-sm';
+
+        const iconColor = isNext ? 'text-amber-400' : p.color;
+        const nameColor = isNext ? 'text-emerald-100' : 'text-stone-600 dark:text-stone-400';
+        const timeColor = isNext ? 'text-white' : 'text-stone-900 dark:text-stone-100';
+
+        return `
+          <div class="prayer-card rounded-2xl border p-4 flex flex-col justify-between gap-3 ${cardStyle}">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="${p.icon}" class="w-4 h-4 ${iconColor}"></i>
+                <span class="text-sm font-bold ${nameColor}">${p.label}</span>
+              </div>
+              ${isNext ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950">${t('upcomingBadge')}</span>` : ''}
+            </div>
+            <div class="text-xl sm:text-2xl font-extrabold tabular-nums ${timeColor}" dir="ltr">${formatTimeDisplay(p.time)}</div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateCountdownOnly() {
+      if (state.currentPage !== 'app') return;
+      const info = getNextPrayerInfo();
+      if (!info) return;
+      const { h, m, s } = info.nowParts;
+      document.getElementById('currentClock').textContent =
+        `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      document.getElementById('countdownTimer').textContent = info.countdown;
+      document.getElementById('progressBar').style.width = `${info.progress.toFixed(1)}%`;
+
+      const displayedNext = document.getElementById('nextPrayerName').textContent;
+      if (displayedNext !== info.next.label) {
+        renderHeroAndCards();
+      }
+    }
+
+    function renderFavorites() {
+      const bar = document.getElementById('favoritesBar');
+      const isFav = !state.geoCoords && state.favorites.some(f => f.countryCode === state.countryCode && f.cityEn === state.cityEn);
+
+      const favBtn = document.getElementById('favoriteBtn');
+      const favText = document.getElementById('favoriteBtnText');
+      if (isFav) {
+        favBtn.classList.add('border-amber-400', 'bg-amber-50', 'dark:bg-amber-500/10', 'text-amber-700', 'dark:text-amber-300');
+        favText.textContent = t('savedFav');
+      } else {
+        favBtn.classList.remove('border-amber-400', 'bg-amber-50', 'dark:bg-amber-500/10', 'text-amber-700', 'dark:text-amber-300');
+        favText.textContent = t('saveFav');
+      }
+
+      if (state.favorites.length === 0) {
+        bar.innerHTML = `<span class="text-[11px] text-stone-400 dark:text-stone-500">${t('noFavs')}</span>`;
+        return;
+      }
+
+      bar.innerHTML = `<span class="text-xs font-semibold text-stone-500 dark:text-stone-400 me-1">${t('favLabel')}</span>` +
+        state.favorites.map((fav, index) => {
+          const active = !state.geoCoords && fav.countryCode === state.countryCode && fav.cityEn === state.cityEn;
+          const label = state.lang === 'ar' ? fav.cityAr : fav.cityEn;
+          return `
+            <button type="button" data-fav-idx="${index}" class="fav-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition ${
+              active
+                ? 'bg-emerald-800 text-white border-emerald-800'
+                : 'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-slate-700 hover:border-emerald-600'
+            }">
+              <span>${label}</span>
+            </button>
+          `;
+        }).join('');
+    }
+
+    function renderAll() {
+      renderDropdowns();
+      renderHeroAndCards();
+      renderFavorites();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showBanner(msg, type = 'info') {
+      const el = document.getElementById('statusBanner');
+      el.className = type === 'warn'
+        ? 'rounded-xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3 border bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200'
+        : 'rounded-xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3 border bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200';
+      el.innerHTML = `<span>${msg}</span><button type="button" id="closeBannerBtn" class="font-bold opacity-70 hover:opacity-100">✕</button>`;
+      el.classList.remove('hidden');
+      document.getElementById('closeBannerBtn').addEventListener('click', hideBanner);
+    }
+
+    function hideBanner() {
+      document.getElementById('statusBanner').classList.add('hidden');
+    }
+
+    // =========================================================
+    // 9. Event Listeners & Init
+    // =========================================================
+    function savePrefs() {
+      saveStorage('salati_app_prefs', {
+        lang: state.lang,
+        countryCode: state.countryCode,
+        cityEn: state.cityEn,
+        cityAr: state.cityAr,
+        isCustomCity: state.isCustomCity,
+        methodId: state.methodId,
+        school: state.school,
+        timeFormat: state.timeFormat,
+        darkMode: state.darkMode
+      });
+    }
+
+    function initApp() {
+      const saved = loadStorage('salati_app_prefs', null);
+      if (saved) {
+        state.lang = saved.lang || 'ar';
+        state.countryCode = saved.countryCode || 'DZ';
+        state.cityEn = saved.cityEn || 'Tiaret';
+        state.cityAr = saved.cityAr || 'تيارت';
+        state.isCustomCity = Boolean(saved.isCustomCity);
+        state.methodId = saved.methodId || 19;
+        state.school = saved.school || 0;
+        state.timeFormat = saved.timeFormat || '24';
+        state.darkMode = Boolean(saved.darkMode);
+      }
+      state.favorites = loadStorage('salati_app_favorites', []);
+
+      applyTheme();
+      applyLanguage();
+      navigateTo('landing');
+
+      // Page 1 -> Page 2 ("ابدأ" / "Get Started")
+      document.getElementById('startAppBtn').addEventListener('click', () => {
+        navigateTo('app');
+      });
+
+      // Back to Landing Page
+      document.getElementById('navBackHomeBtn').addEventListener('click', () => {
+        navigateTo('landing');
+      });
+      document.getElementById('logoHomeBtn').addEventListener('click', () => {
+        navigateTo('landing');
+      });
+
+      // Team page navigation & Thank button click toggle
+      document.getElementById('navTeamBtn').addEventListener('click', () => {
+        navigateTo('team');
+      });
+      document.getElementById('teamGoAppBtn').addEventListener('click', () => {
+        navigateTo('app');
+      });
+      document.getElementById('teamGoHomeBtn').addEventListener('click', () => {
+        navigateTo('landing');
+      });
+      const thankWrapper = document.querySelector('.thank-wrapper');
+      const thankBtn = document.getElementById('thankBtn');
+      thankBtn.addEventListener('click', () => {
+        const isActive = thankBtn.classList.contains('active');
+        if (isActive) {
+          thankWrapper.classList.remove('active');
+          thankBtn.classList.remove('active');
+          thankWrapper.classList.add('suppressed');
+          thankBtn.blur();
+        } else {
+          thankWrapper.classList.remove('suppressed');
+          thankWrapper.classList.add('active');
+          thankBtn.classList.add('active');
+        }
+      });
+      thankBtn.addEventListener('mouseleave', () => {
+        thankWrapper.classList.remove('suppressed');
+      });
+
+      // Language toggle
+      document.getElementById('langToggleBtn').addEventListener('click', () => {
+        state.lang = state.lang === 'ar' ? 'en' : 'ar';
+        savePrefs();
+        applyLanguage();
+      });
+
+      // Theme toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        savePrefs();
+        applyTheme();
+      });
+
+      // Format toggle
+      document.getElementById('formatToggleBtn').addEventListener('click', () => {
+        state.timeFormat = state.timeFormat === '24' ? '12' : '24';
+        document.getElementById('formatLabel').textContent = state.timeFormat === '24' ? t('format24') : t('format12');
+        savePrefs();
+        renderHeroAndCards();
+      });
+
+      // Geolocation button
+      document.getElementById('geoBtn').addEventListener('click', detectUserLocation);
+
+      // Country change
+      document.getElementById('countrySelect').addEventListener('change', (e) => {
+        const code = e.target.value;
+        const country = COUNTRIES.find(c => c.code === code) || COUNTRIES[0];
+        state.countryCode = country.code;
+        state.cityEn = country.cities[0].en;
+        state.cityAr = country.cities[0].ar;
+        state.isCustomCity = false;
+        state.geoCoords = null;
+        state.methodId = country.method;
+        savePrefs();
+        renderDropdowns();
+        loadPrayerTimes();
+      });
+
+      // City change
+      document.getElementById('citySelect').addEventListener('change', (e) => {
+        const cityEn = e.target.value;
+        const country = COUNTRIES.find(c => c.code === state.countryCode) || COUNTRIES[0];
+        const cityObj = country.cities.find(c => c.en === cityEn);
+        if (cityObj) {
+          state.cityEn = cityObj.en;
+          state.cityAr = cityObj.ar;
+          state.isCustomCity = false;
+          state.geoCoords = null;
+        }
+        savePrefs();
+        loadPrayerTimes();
+      });
+
+      // Custom city search
+      document.getElementById('customCityForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('customCityInput');
+        const query = input.value.trim();
+        if (!query) return;
+        state.cityEn = query;
+        state.cityAr = query;
+        state.isCustomCity = true;
+        state.geoCoords = null;
+        input.value = '';
+        savePrefs();
+        renderDropdowns();
+        loadPrayerTimes();
+      });
+
+      // Method change
+      document.getElementById('methodSelect').addEventListener('change', (e) => {
+        state.methodId = parseInt(e.target.value, 10);
+        savePrefs();
+        loadPrayerTimes();
+      });
+
+      // Asr school toggle
+      document.querySelectorAll('.school-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.school = parseInt(btn.dataset.school, 10);
+          savePrefs();
+          renderDropdowns();
+          loadPrayerTimes();
+        });
+      });
+
+      // Favorite toggle
+      document.getElementById('favoriteBtn').addEventListener('click', () => {
+        if (state.geoCoords) return;
+        const idx = state.favorites.findIndex(f => f.countryCode === state.countryCode && f.cityEn === state.cityEn);
+        if (idx >= 0) {
+          state.favorites.splice(idx, 1);
+        } else {
+          state.favorites.push({
+            countryCode: state.countryCode,
+            cityEn: state.cityEn,
+            cityAr: state.cityAr,
+            isCustomCity: state.isCustomCity,
+            methodId: state.methodId
+          });
+        }
+        saveStorage('salati_app_favorites', state.favorites);
+        renderFavorites();
+      });
+
+      // Favorite chip click
+      document.getElementById('favoritesBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.fav-chip');
+        if (!btn) return;
+        const fav = state.favorites[parseInt(btn.dataset.favIdx, 10)];
+        if (!fav) return;
+        state.countryCode = fav.countryCode;
+        state.cityEn = fav.cityEn;
+        state.cityAr = fav.cityAr;
+        state.isCustomCity = Boolean(fav.isCustomCity);
+        state.geoCoords = null;
+        state.methodId = fav.methodId;
+        savePrefs();
+        renderDropdowns();
+        loadPrayerTimes();
+      });
+
+      // Refresh button
+      document.getElementById('refreshBtn').addEventListener('click', loadPrayerTimes);
+
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(updateCountdownOnly, 1000);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
